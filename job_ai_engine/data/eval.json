@@ -1,0 +1,125 @@
+[
+  {
+    "query": "agriculture work",
+    "relevant_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      36,
+      39,
+      45
+    ]
+  },
+  {
+    "query": "build a house",
+    "relevant_ids": [
+      7,
+      8,
+      9,
+      10,
+      37,
+      40,
+      47
+    ]
+  },
+  {
+    "query": "clean my home",
+    "relevant_ids": [
+      11,
+      12,
+      13,
+      14,
+      38,
+      46
+    ]
+  },
+  {
+    "query": "fix water leakage",
+    "relevant_ids": [
+      17,
+      18,
+      42
+    ]
+  },
+  {
+    "query": "repair electrical switches",
+    "relevant_ids": [
+      15,
+      16,
+      41
+    ]
+  },
+  {
+    "query": "drive a vehicle",
+    "relevant_ids": [
+      3,
+      19,
+      20,
+      21,
+      43
+    ]
+  },
+  {
+    "query": "cook meals",
+    "relevant_ids": [
+      24,
+      25,
+      26,
+      44
+    ]
+  },
+  {
+    "query": "garden maintenance",
+    "relevant_ids": [
+      27,
+      28
+    ]
+  },
+  {
+    "query": "warehouse packing",
+    "relevant_ids": [
+      31,
+      32,
+      33
+    ]
+  },
+  {
+    "query": "paint my walls",
+    "relevant_ids": [
+      22,
+      23
+    ]
+  },
+  {
+    "query": "వ్యవసాయ పని",
+    "relevant_ids": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      36,
+      39,
+      45
+    ]
+  },
+  {
+    "query": "घर की सफाई",
+    "relevant_ids": [
+      11,
+      12,
+      13,
+      14,
+      38,
+      46
+    ]
+  },
+  {
+    "query": "software engineer",
+    "relevant_ids": []
+  }
+]

@@ -1,0 +1,72 @@
+{"query": "packing boxes job", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "packing boxes job", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "packing boxes job", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "packing boxes job", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "packing boxes job", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "packing boxes job", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "packing boxes job", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "packing boxes job", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "ప్యాకింగ్ పని", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "ప్యాకింగ్ పని", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "ప్యాకింగ్ పని", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "ప్యాకింగ్ పని", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "ప్యాకింగ్ పని", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "ప్యాకింగ్ పని", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "ప్యాకింగ్ పని", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "ప్యాకింగ్ పని", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "पैकिंग का काम", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "पैकिंग का काम", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "पैकिंग का काम", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "पैकिंग का काम", "positive": "Pack products into cartons and label them for dispatch.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "पैकिंग का काम", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "पैकिंग का काम", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "पैकिंग का काम", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "पैकिंग का काम", "positive": "Warehouse packing assistant needed to wrap items and seal boxes.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "warehouse stock counting", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "warehouse stock counting", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "warehouse stock counting", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "warehouse stock counting", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "warehouse stock counting", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "warehouse stock counting", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "warehouse stock counting", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "warehouse stock counting", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "సరుకు లెక్కించే పని", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "स्टॉक गिनने का काम", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "स्टॉक गिनने का काम", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "स्टॉक गिनने का काम", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "स्टॉक गिनने का काम", "positive": "Count warehouse stock and record quantities in a register.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "स्टॉक गिनने का काम", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "स्टॉक गिनने का काम", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "स्टॉक गिनने का काम", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Load sacks onto delivery trucks and unload incoming freight."}
+{"query": "स्टॉक गिनने का काम", "positive": "Check incoming inventory against delivery lists and update stock records.", "negative": "Move goods between the loading bay and storage area."}
+{"query": "loading goods job", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "loading goods job", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "loading goods job", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "loading goods job", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "loading goods job", "positive": "Move goods between the loading bay and storage area.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "loading goods job", "positive": "Move goods between the loading bay and storage area.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "loading goods job", "positive": "Move goods between the loading bay and storage area.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "loading goods job", "positive": "Move goods between the loading bay and storage area.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Move goods between the loading bay and storage area.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Move goods between the loading bay and storage area.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Move goods between the loading bay and storage area.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "సరుకు ఎక్కించే పని", "positive": "Move goods between the loading bay and storage area.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "माल लोड करने का काम", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "माल लोड करने का काम", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "माल लोड करने का काम", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "माल लोड करने का काम", "positive": "Load sacks onto delivery trucks and unload incoming freight.", "negative": "Check incoming inventory against delivery lists and update stock records."}
+{"query": "माल लोड करने का काम", "positive": "Move goods between the loading bay and storage area.", "negative": "Pack products into cartons and label them for dispatch."}
+{"query": "माल लोड करने का काम", "positive": "Move goods between the loading bay and storage area.", "negative": "Warehouse packing assistant needed to wrap items and seal boxes."}
+{"query": "माल लोड करने का काम", "positive": "Move goods between the loading bay and storage area.", "negative": "Count warehouse stock and record quantities in a register."}
+{"query": "माल लोड करने का काम", "positive": "Move goods between the loading bay and storage area.", "negative": "Check incoming inventory against delivery lists and update stock records."}

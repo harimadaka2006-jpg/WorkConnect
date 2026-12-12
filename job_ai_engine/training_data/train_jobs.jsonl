@@ -1,0 +1,40 @@
+{"id": "aircraft_pilot_1", "role": "aircraft_pilot", "group": "transport", "text": "Airline pilot vacancy. Fly scheduled passenger aircraft; commercial pilot licence required.", "source": "synthetic_authored"}
+{"id": "aircraft_pilot_2", "role": "aircraft_pilot", "group": "transport", "text": "Charter aircraft captain needed to operate fixed-wing flights.", "source": "synthetic_authored"}
+{"id": "car_driver_1", "role": "car_driver", "group": "transport", "text": "Personal chauffeur needed to drive a family sedan.", "source": "synthetic_authored"}
+{"id": "car_driver_2", "role": "car_driver", "group": "transport", "text": "Drive a private car for daily school and office trips.", "source": "synthetic_authored"}
+{"id": "bus_driver_1", "role": "bus_driver", "group": "transport", "text": "Passenger bus driver needed for a school route.", "source": "synthetic_authored"}
+{"id": "bus_driver_2", "role": "bus_driver", "group": "transport", "text": "Operate a city bus and carry passengers between stops.", "source": "synthetic_authored"}
+{"id": "truck_driver_1", "role": "truck_driver", "group": "transport", "text": "Heavy truck driver needed to transport freight.", "source": "synthetic_authored"}
+{"id": "truck_driver_2", "role": "truck_driver", "group": "transport", "text": "Drive a licensed goods lorry on delivery routes.", "source": "synthetic_authored"}
+{"id": "train_driver_1", "role": "train_driver", "group": "transport", "text": "Locomotive driver opening for a railway freight service.", "source": "synthetic_authored"}
+{"id": "train_driver_2", "role": "train_driver", "group": "transport", "text": "Qualified train operator required for passenger rail journeys.", "source": "synthetic_authored"}
+{"id": "tractor_operator_1", "role": "tractor_operator", "group": "farm_machinery", "text": "Operate a tractor to prepare crop fields and tow farm equipment.", "source": "synthetic_authored"}
+{"id": "tractor_operator_2", "role": "tractor_operator", "group": "farm_machinery", "text": "Farm tractor driver required for ploughing and tilling soil.", "source": "synthetic_authored"}
+{"id": "tractor_mechanic_1", "role": "tractor_mechanic", "group": "farm_machinery", "text": "Repair tractor engines and replace worn hydraulic parts.", "source": "synthetic_authored"}
+{"id": "tractor_mechanic_2", "role": "tractor_mechanic", "group": "farm_machinery", "text": "Farm machinery mechanic needed to diagnose broken tractors.", "source": "synthetic_authored"}
+{"id": "irrigation_worker_1", "role": "irrigation_worker", "group": "farm_machinery", "text": "Clear irrigation channels and distribute water to vegetable beds.", "source": "synthetic_authored"}
+{"id": "irrigation_worker_2", "role": "irrigation_worker", "group": "farm_machinery", "text": "Operate farm water valves and maintain field watering schedules.", "source": "synthetic_authored"}
+{"id": "rice_harvester_1", "role": "rice_harvester", "group": "crops", "text": "Workers needed to cut mature rice stalks and bundle paddy.", "source": "synthetic_authored"}
+{"id": "rice_harvester_2", "role": "rice_harvester", "group": "crops", "text": "Harvest paddy in wet fields and carry the cut crop to collection points.", "source": "synthetic_authored"}
+{"id": "seedling_planter_1", "role": "seedling_planter", "group": "crops", "text": "Transplant young rice seedlings into prepared fields.", "source": "synthetic_authored"}
+{"id": "seedling_planter_2", "role": "seedling_planter", "group": "crops", "text": "Plant vegetable seedlings in rows and firm the soil around roots.", "source": "synthetic_authored"}
+{"id": "fruit_picker_1", "role": "fruit_picker", "group": "crops", "text": "Pick ripe mangoes from orchard trees and sort the fruit.", "source": "synthetic_authored"}
+{"id": "fruit_picker_2", "role": "fruit_picker", "group": "crops", "text": "Orchard helper needed to collect guavas and pack fruit baskets.", "source": "synthetic_authored"}
+{"id": "mason_1", "role": "mason", "group": "building", "text": "Lay bricks and mortar to construct exterior walls.", "source": "synthetic_authored"}
+{"id": "mason_2", "role": "mason", "group": "building", "text": "Skilled masonry worker needed to build block partitions.", "source": "synthetic_authored"}
+{"id": "tile_installer_1", "role": "tile_installer", "group": "building", "text": "Fit ceramic floor tiles and apply grout in bathrooms.", "source": "synthetic_authored"}
+{"id": "tile_installer_2", "role": "tile_installer", "group": "building", "text": "Lay vitrified tiles on prepared floors using adhesive.", "source": "synthetic_authored"}
+{"id": "painter_1", "role": "painter", "group": "building", "text": "Prepare residential walls and apply interior paint.", "source": "synthetic_authored"}
+{"id": "painter_2", "role": "painter", "group": "building", "text": "House painter required for sanding, priming and painting rooms.", "source": "synthetic_authored"}
+{"id": "cook_1", "role": "cook", "group": "household", "text": "Prepare daily breakfast and dinner for a household.", "source": "synthetic_authored"}
+{"id": "cook_2", "role": "cook", "group": "household", "text": "Home cook required to make meals and manage kitchen ingredients.", "source": "synthetic_authored"}
+{"id": "cleaner_1", "role": "cleaner", "group": "household", "text": "Sweep floors, mop rooms and dust household furniture.", "source": "synthetic_authored"}
+{"id": "cleaner_2", "role": "cleaner", "group": "household", "text": "Residential cleaner needed to wash bathrooms and clean living areas.", "source": "synthetic_authored"}
+{"id": "laundry_worker_1", "role": "laundry_worker", "group": "household", "text": "Wash and iron clothing for a residential laundry service.", "source": "synthetic_authored"}
+{"id": "laundry_worker_2", "role": "laundry_worker", "group": "household", "text": "Sort garments, operate washing machines and press clean clothes.", "source": "synthetic_authored"}
+{"id": "electrician_1", "role": "electrician", "group": "utilities", "text": "Install electrical switches and repair faulty sockets.", "source": "synthetic_authored"}
+{"id": "electrician_2", "role": "electrician", "group": "utilities", "text": "Trace wiring faults and replace damaged electrical fittings.", "source": "synthetic_authored"}
+{"id": "plumber_1", "role": "plumber", "group": "utilities", "text": "Repair leaking taps and replace broken water pipes.", "source": "synthetic_authored"}
+{"id": "plumber_2", "role": "plumber", "group": "utilities", "text": "Install household water supply fittings and fix pipe leaks.", "source": "synthetic_authored"}
+{"id": "drain_cleaner_1", "role": "drain_cleaner", "group": "utilities", "text": "Clear blocked sewer drains and remove debris from waste pipes.", "source": "synthetic_authored"}
+{"id": "drain_cleaner_2", "role": "drain_cleaner", "group": "utilities", "text": "Unblock kitchen drainage lines and clean drain traps.", "source": "synthetic_authored"}

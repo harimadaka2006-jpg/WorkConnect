@@ -1,0 +1,9 @@
+{"query": "motorcycle repair work", "relevant_ids": ["bike_mechanic_1", "bike_mechanic_2"], "role": "bike_mechanic", "group": "workshop"}
+{"query": "బైక్ మరమ్మతు పని", "relevant_ids": ["bike_mechanic_1", "bike_mechanic_2"], "role": "bike_mechanic", "group": "workshop"}
+{"query": "मोटरसाइकिल मरम्मत का काम", "relevant_ids": ["bike_mechanic_1", "bike_mechanic_2"], "role": "bike_mechanic", "group": "workshop"}
+{"query": "steel welding job", "relevant_ids": ["welder_1", "welder_2"], "role": "welder", "group": "workshop"}
+{"query": "వెల్డింగ్ పని", "relevant_ids": ["welder_1", "welder_2"], "role": "welder", "group": "workshop"}
+{"query": "वेल्डिंग का काम", "relevant_ids": ["welder_1", "welder_2"], "role": "welder", "group": "workshop"}
+{"query": "wooden furniture fitting", "relevant_ids": ["carpenter_1", "carpenter_2"], "role": "carpenter", "group": "workshop"}
+{"query": "వడ్రంగి పని", "relevant_ids": ["carpenter_1", "carpenter_2"], "role": "carpenter", "group": "workshop"}
+{"query": "बढ़ई का काम", "relevant_ids": ["carpenter_1", "carpenter_2"], "role": "carpenter", "group": "workshop"}

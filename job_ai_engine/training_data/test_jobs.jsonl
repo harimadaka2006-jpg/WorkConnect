@@ -1,0 +1,6 @@
+{"id": "bike_mechanic_1", "role": "bike_mechanic", "group": "workshop", "text": "Diagnose motorcycle engine faults and replace worn brake pads.", "source": "synthetic_authored"}
+{"id": "bike_mechanic_2", "role": "bike_mechanic", "group": "workshop", "text": "Repair scooters and service two-wheeler engines.", "source": "synthetic_authored"}
+{"id": "welder_1", "role": "welder", "group": "workshop", "text": "Join steel components using welding equipment in a fabrication shop.", "source": "synthetic_authored"}
+{"id": "welder_2", "role": "welder", "group": "workshop", "text": "Metal welder needed to fuse steel frames and repair joints.", "source": "synthetic_authored"}
+{"id": "carpenter_1", "role": "carpenter", "group": "workshop", "text": "Build and fit wooden cupboards and shelves.", "source": "synthetic_authored"}
+{"id": "carpenter_2", "role": "carpenter", "group": "workshop", "text": "Assemble timber furniture and install wooden door frames.", "source": "synthetic_authored"}

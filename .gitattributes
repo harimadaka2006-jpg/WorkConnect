@@ -1,0 +1,26 @@
+# Normalize text files
+* text=auto eol=lf
+
+# Source code
+*.py text eol=lf
+*.json text eol=lf
+*.jsonl text eol=lf
+*.md text eol=lf
+*.txt text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.sh text eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files
+*.png binary
+*.jpg binary
+*.db binary
+*.zip binary
+*.wav binary
+*.m4a binary
+*.onnx binary
+*.safetensors binary

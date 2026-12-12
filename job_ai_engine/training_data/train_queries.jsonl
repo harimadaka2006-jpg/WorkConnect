@@ -1,0 +1,60 @@
+{"query": "pilot", "relevant_ids": ["aircraft_pilot_1", "aircraft_pilot_2"], "role": "aircraft_pilot", "group": "transport"}
+{"query": "aircraft flying job", "relevant_ids": ["aircraft_pilot_1", "aircraft_pilot_2"], "role": "aircraft_pilot", "group": "transport"}
+{"query": "విమాన పైలట్ పని", "relevant_ids": ["aircraft_pilot_1", "aircraft_pilot_2"], "role": "aircraft_pilot", "group": "transport"}
+{"query": "private car driving", "relevant_ids": ["car_driver_1", "car_driver_2"], "role": "car_driver", "group": "transport"}
+{"query": "కారు డ్రైవర్ పని", "relevant_ids": ["car_driver_1", "car_driver_2"], "role": "car_driver", "group": "transport"}
+{"query": "car driver pani kavali", "relevant_ids": ["car_driver_1", "car_driver_2"], "role": "car_driver", "group": "transport"}
+{"query": "drive passenger buses", "relevant_ids": ["bus_driver_1", "bus_driver_2"], "role": "bus_driver", "group": "transport"}
+{"query": "बस चालक की नौकरी", "relevant_ids": ["bus_driver_1", "bus_driver_2"], "role": "bus_driver", "group": "transport"}
+{"query": "bus driving kaam chahiye", "relevant_ids": ["bus_driver_1", "bus_driver_2"], "role": "bus_driver", "group": "transport"}
+{"query": "goods lorry driver", "relevant_ids": ["truck_driver_1", "truck_driver_2"], "role": "truck_driver", "group": "transport"}
+{"query": "ట్రక్కు డ్రైవర్ పని", "relevant_ids": ["truck_driver_1", "truck_driver_2"], "role": "truck_driver", "group": "transport"}
+{"query": "truck driving job", "relevant_ids": ["truck_driver_1", "truck_driver_2"], "role": "truck_driver", "group": "transport"}
+{"query": "train driver", "relevant_ids": ["train_driver_1", "train_driver_2"], "role": "train_driver", "group": "transport"}
+{"query": "लोको पायलट की नौकरी", "relevant_ids": ["train_driver_1", "train_driver_2"], "role": "train_driver", "group": "transport"}
+{"query": "railway locomotive operator", "relevant_ids": ["train_driver_1", "train_driver_2"], "role": "train_driver", "group": "transport"}
+{"query": "operate a tractor", "relevant_ids": ["tractor_operator_1", "tractor_operator_2"], "role": "tractor_operator", "group": "farm_machinery"}
+{"query": "ట్రాక్టర్ నడిపే పని", "relevant_ids": ["tractor_operator_1", "tractor_operator_2"], "role": "tractor_operator", "group": "farm_machinery"}
+{"query": "tractor driving pani kavali", "relevant_ids": ["tractor_operator_1", "tractor_operator_2"], "role": "tractor_operator", "group": "farm_machinery"}
+{"query": "repair tractors", "relevant_ids": ["tractor_mechanic_1", "tractor_mechanic_2"], "role": "tractor_mechanic", "group": "farm_machinery"}
+{"query": "ट्रैक्टर मरम्मत का काम", "relevant_ids": ["tractor_mechanic_1", "tractor_mechanic_2"], "role": "tractor_mechanic", "group": "farm_machinery"}
+{"query": "tractor mechanic job", "relevant_ids": ["tractor_mechanic_1", "tractor_mechanic_2"], "role": "tractor_mechanic", "group": "farm_machinery"}
+{"query": "farm watering work", "relevant_ids": ["irrigation_worker_1", "irrigation_worker_2"], "role": "irrigation_worker", "group": "farm_machinery"}
+{"query": "పొలానికి నీరు పెట్టే పని", "relevant_ids": ["irrigation_worker_1", "irrigation_worker_2"], "role": "irrigation_worker", "group": "farm_machinery"}
+{"query": "सिंचाई का काम", "relevant_ids": ["irrigation_worker_1", "irrigation_worker_2"], "role": "irrigation_worker", "group": "farm_machinery"}
+{"query": "rice harvesting", "relevant_ids": ["rice_harvester_1", "rice_harvester_2"], "role": "rice_harvester", "group": "crops"}
+{"query": "వరి కోత పని", "relevant_ids": ["rice_harvester_1", "rice_harvester_2"], "role": "rice_harvester", "group": "crops"}
+{"query": "vari kota pani kavali", "relevant_ids": ["rice_harvester_1", "rice_harvester_2"], "role": "rice_harvester", "group": "crops"}
+{"query": "plant seedlings", "relevant_ids": ["seedling_planter_1", "seedling_planter_2"], "role": "seedling_planter", "group": "crops"}
+{"query": "నారు నాటే పని", "relevant_ids": ["seedling_planter_1", "seedling_planter_2"], "role": "seedling_planter", "group": "crops"}
+{"query": "पौधे लगाने का काम", "relevant_ids": ["seedling_planter_1", "seedling_planter_2"], "role": "seedling_planter", "group": "crops"}
+{"query": "pick fruit from trees", "relevant_ids": ["fruit_picker_1", "fruit_picker_2"], "role": "fruit_picker", "group": "crops"}
+{"query": "పండ్లు కోసే పని", "relevant_ids": ["fruit_picker_1", "fruit_picker_2"], "role": "fruit_picker", "group": "crops"}
+{"query": "fruit picking kaam chahiye", "relevant_ids": ["fruit_picker_1", "fruit_picker_2"], "role": "fruit_picker", "group": "crops"}
+{"query": "brick wall building", "relevant_ids": ["mason_1", "mason_2"], "role": "mason", "group": "building"}
+{"query": "ఇటుకలతో గోడ కట్టే పని", "relevant_ids": ["mason_1", "mason_2"], "role": "mason", "group": "building"}
+{"query": "राजमिस्त्री का काम", "relevant_ids": ["mason_1", "mason_2"], "role": "mason", "group": "building"}
+{"query": "floor tile fitting", "relevant_ids": ["tile_installer_1", "tile_installer_2"], "role": "tile_installer", "group": "building"}
+{"query": "टाइल लगाने का काम", "relevant_ids": ["tile_installer_1", "tile_installer_2"], "role": "tile_installer", "group": "building"}
+{"query": "tiles pani kavali", "relevant_ids": ["tile_installer_1", "tile_installer_2"], "role": "tile_installer", "group": "building"}
+{"query": "paint house walls", "relevant_ids": ["painter_1", "painter_2"], "role": "painter", "group": "building"}
+{"query": "ఇంటికి రంగు వేసే పని", "relevant_ids": ["painter_1", "painter_2"], "role": "painter", "group": "building"}
+{"query": "पेंटिंग का काम", "relevant_ids": ["painter_1", "painter_2"], "role": "painter", "group": "building"}
+{"query": "household cooking job", "relevant_ids": ["cook_1", "cook_2"], "role": "cook", "group": "household"}
+{"query": "వంట చేసే పని", "relevant_ids": ["cook_1", "cook_2"], "role": "cook", "group": "household"}
+{"query": "vanta pani kavali", "relevant_ids": ["cook_1", "cook_2"], "role": "cook", "group": "household"}
+{"query": "clean a house", "relevant_ids": ["cleaner_1", "cleaner_2"], "role": "cleaner", "group": "household"}
+{"query": "ఇల్లు శుభ్రం చేసే పని", "relevant_ids": ["cleaner_1", "cleaner_2"], "role": "cleaner", "group": "household"}
+{"query": "घर की सफाई का काम", "relevant_ids": ["cleaner_1", "cleaner_2"], "role": "cleaner", "group": "household"}
+{"query": "wash and iron clothes", "relevant_ids": ["laundry_worker_1", "laundry_worker_2"], "role": "laundry_worker", "group": "household"}
+{"query": "బట్టలు ఉతికే పని", "relevant_ids": ["laundry_worker_1", "laundry_worker_2"], "role": "laundry_worker", "group": "household"}
+{"query": "कपड़े धोने का काम", "relevant_ids": ["laundry_worker_1", "laundry_worker_2"], "role": "laundry_worker", "group": "household"}
+{"query": "electrical socket repairs", "relevant_ids": ["electrician_1", "electrician_2"], "role": "electrician", "group": "utilities"}
+{"query": "విద్యుత్ వైరింగ్ పని", "relevant_ids": ["electrician_1", "electrician_2"], "role": "electrician", "group": "utilities"}
+{"query": "बिजली का काम", "relevant_ids": ["electrician_1", "electrician_2"], "role": "electrician", "group": "utilities"}
+{"query": "fix leaking water pipes", "relevant_ids": ["plumber_1", "plumber_2"], "role": "plumber", "group": "utilities"}
+{"query": "నీటి పైపు మరమ్మతు", "relevant_ids": ["plumber_1", "plumber_2"], "role": "plumber", "group": "utilities"}
+{"query": "plumbing kaam chahiye", "relevant_ids": ["plumber_1", "plumber_2"], "role": "plumber", "group": "utilities"}
+{"query": "unblock sewage drains", "relevant_ids": ["drain_cleaner_1", "drain_cleaner_2"], "role": "drain_cleaner", "group": "utilities"}
+{"query": "నాళాలు శుభ్రం చేసే పని", "relevant_ids": ["drain_cleaner_1", "drain_cleaner_2"], "role": "drain_cleaner", "group": "utilities"}
+{"query": "नाली साफ करने का काम", "relevant_ids": ["drain_cleaner_1", "drain_cleaner_2"], "role": "drain_cleaner", "group": "utilities"}

@@ -1,0 +1,9 @@
+{"query": "packing boxes job", "relevant_ids": ["packer_1", "packer_2"], "role": "packer", "group": "warehouse"}
+{"query": "ప్యాకింగ్ పని", "relevant_ids": ["packer_1", "packer_2"], "role": "packer", "group": "warehouse"}
+{"query": "पैकिंग का काम", "relevant_ids": ["packer_1", "packer_2"], "role": "packer", "group": "warehouse"}
+{"query": "warehouse stock counting", "relevant_ids": ["inventory_clerk_1", "inventory_clerk_2"], "role": "inventory_clerk", "group": "warehouse"}
+{"query": "సరుకు లెక్కించే పని", "relevant_ids": ["inventory_clerk_1", "inventory_clerk_2"], "role": "inventory_clerk", "group": "warehouse"}
+{"query": "स्टॉक गिनने का काम", "relevant_ids": ["inventory_clerk_1", "inventory_clerk_2"], "role": "inventory_clerk", "group": "warehouse"}
+{"query": "loading goods job", "relevant_ids": ["loader_1", "loader_2"], "role": "loader", "group": "warehouse"}
+{"query": "సరుకు ఎక్కించే పని", "relevant_ids": ["loader_1", "loader_2"], "role": "loader", "group": "warehouse"}
+{"query": "माल लोड करने का काम", "relevant_ids": ["loader_1", "loader_2"], "role": "loader", "group": "warehouse"}

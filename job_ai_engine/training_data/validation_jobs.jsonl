@@ -1,0 +1,6 @@
+{"id": "packer_1", "role": "packer", "group": "warehouse", "text": "Pack products into cartons and label them for dispatch.", "source": "synthetic_authored"}
+{"id": "packer_2", "role": "packer", "group": "warehouse", "text": "Warehouse packing assistant needed to wrap items and seal boxes.", "source": "synthetic_authored"}
+{"id": "inventory_clerk_1", "role": "inventory_clerk", "group": "warehouse", "text": "Count warehouse stock and record quantities in a register.", "source": "synthetic_authored"}
+{"id": "inventory_clerk_2", "role": "inventory_clerk", "group": "warehouse", "text": "Check incoming inventory against delivery lists and update stock records.", "source": "synthetic_authored"}
+{"id": "loader_1", "role": "loader", "group": "warehouse", "text": "Load sacks onto delivery trucks and unload incoming freight.", "source": "synthetic_authored"}
+{"id": "loader_2", "role": "loader", "group": "warehouse", "text": "Move goods between the loading bay and storage area.", "source": "synthetic_authored"}
