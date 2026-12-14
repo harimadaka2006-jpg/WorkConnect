@@ -67,3 +67,49 @@ desktop.ini
 build/
 dist/
 *.egg-info/
+
+# Frontend dependencies and generated files
+node_modules/
+.vite/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+.eslintcache
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Additional AI model formats and caches
+.cache/
+*.h5
+*.gguf
+*.nemo
+model_cache/
+models_cache/
+
+# Additional credentials
+*token.txt
+
+# Additional audio formats
+*.webm
+*.ogg
+
+# Database backups
+*.dump
+*.sql.gz
+
+# Installation backups
+backup-*/
+backups/
+*.bak
+
+# Temporary source snapshots
+backend_source.txt
+ai_engine_source.txt
+
+# Python test coverage
+htmlcov/
+
+# Temporary development seed records
+phase31_seed_*.json
