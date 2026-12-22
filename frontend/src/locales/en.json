@@ -280,7 +280,7 @@
     "applyNow": "Apply now",
     "title": "Apply for this job",
     "messageLabel": "Message to employer (optional)",
-    "messageHint": "The employer will see this message. You can withdraw while it is pending or shortlisted.",
+    "messageHint": "The employer will see your name and this message. You can withdraw while it is pending or shortlisted.",
     "send": "Send application",
     "yourApplication": "Your application",
     "appliedOn": "Applied {{date}}",
@@ -374,7 +374,7 @@
     "remaining_one": "{{count}} place left",
     "remaining_other": "{{count}} places left",
     "complete": "Hiring complete",
-    "privacy": "For privacy, applicants are shown by number with their message.",
+    "privacy": "You can see the names of people who applied to your job. Phone numbers and email addresses are not shown.",
     "empty": "No applicants here yet",
     "applicant": "Applicant #{{id}}",
     "noMessage": "No message.",
@@ -388,9 +388,9 @@
       "rejected": "Reject"
     },
     "confirm": {
-      "shortlisted": "Shortlist applicant #{{id}}?",
-      "accepted": "Accept applicant #{{id}}?",
-      "rejected": "Reject applicant #{{id}}?"
+      "shortlisted": "Shortlist {{name}}?",
+      "accepted": "Accept {{name}}?",
+      "rejected": "Reject {{name}}?"
     }
   },
   "post": {

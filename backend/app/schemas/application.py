@@ -108,6 +108,24 @@ class ApplicationListResponse(BaseModel):
     page_size: int = Field(ge=1, le=100)
 
 
+class EmployerApplicationResponse(ApplicationResponse):
+
+    # Only returned to the employer who owns the job.
+
+    applicant_name: str
+
+
+class EmployerApplicationListResponse(BaseModel):
+
+    items: list[EmployerApplicationResponse]
+
+    total: int = Field(ge=0)
+
+    page: int = Field(ge=1)
+
+    page_size: int = Field(ge=1, le=100)
+
+
 class RecruitmentSummaryResponse(BaseModel):
 
     job_id: int

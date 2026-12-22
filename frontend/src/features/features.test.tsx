@@ -15,6 +15,7 @@ const job = {
 }
 const myJob = { ...job, id: 21, employer_id: sampleUser.id, title: 'Mason helper', status: 'draft', moderation_status: 'approved', risk_score: null, risk_reason: null, moderation_reason: null, content_hash: 'a'.repeat(64) }
 const application = { id: 31, job_id: 21, applicant_id: 318, cover_message: 'I can start Monday.', status: 'pending', employer_note: null, reviewed_at: null, created_at: '2026-12-13T08:00:00', updated_at: '2026-12-13T08:00:00' }
+const applicant = { ...application, applicant_name: 'Lakshmi Devi' }
 const profile = { id: 1, user_id: 7, bio: null, location: null, city: null, state: null, country: 'India', latitude: null, longitude: null, preferred_language: 'en', experience_years: '0.00', is_available_for_work: true, profile_image_url: null, created_at: '2026-12-01T10:00:00', updated_at: '2026-12-01T10:00:00' }
 const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, page_size: 20 })
 
@@ -60,6 +61,7 @@ describe('job details', () => {
     expect(await screen.findByRole('button', { name: 'Saved', pressed: true })).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Apply now' }))
+    expect(screen.getByText(/The employer will see your name/)).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Message to employer (optional)'), 'I have 3 years experience.')
     await userEvent.click(screen.getByRole('button', { name: 'Send application' }))
     await waitFor(() => expect(calls.find(c => c.url === '/jobs/11/applications')?.body).toEqual({ cover_message: 'I have 3 years experience.' }))
@@ -84,14 +86,16 @@ describe('employer', () => {
   it('reviews an applicant with a note', async () => {
     const calls = backend(call => {
       if (call.url === '/jobs/me/21/recruitment') return { status: 200, data: { job_id: 21, job_title: 'Mason helper', job_status: 'open', workers_required: 5, total_applications: 1, pending: 1, shortlisted: 0, accepted: 0, rejected: 0, withdrawn: 0, remaining_positions: 5, hiring_complete: false } }
-      if (call.url === '/jobs/me/21/applications') return { status: 200, data: page([application]) }
-      if (call.url === '/jobs/me/21/applications/31/review') return { status: 200, data: { ...application, status: 'shortlisted' } }
+      if (call.url === '/jobs/me/21/applications') return { status: 200, data: page([applicant]) }
+      if (call.url === '/jobs/me/21/applications/31/review') return { status: 200, data: { ...applicant, status: 'shortlisted' } }
       return undefined
     })
     renderApp('/my-work/postings/21/applicants')
     const card = await screen.findByTestId('applicant')
+    expect(within(card).getByText('Lakshmi Devi')).toBeInTheDocument()
     expect(within(card).getByText('Applicant #318')).toBeInTheDocument()
     await userEvent.click(within(card).getByRole('button', { name: 'Shortlist' }))
+    expect(screen.getByRole('dialog', { name: 'Shortlist Lakshmi Devi?' })).toBeInTheDocument()
     await userEvent.type(screen.getByLabelText('Note to the applicant (optional)'), 'Call on Tuesday')
     await userEvent.click(screen.getAllByRole('button', { name: 'Shortlist' }).at(-1)!)
     await waitFor(() =>

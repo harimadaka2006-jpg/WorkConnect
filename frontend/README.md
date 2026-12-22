@@ -118,8 +118,8 @@ e2e/integration/  Playwright specs for the real backend
   the form is saved; unrecognised values stay selectable as "(as saved)".
 - **Location.** Coordinates are only requested after the user taps "Use my
   location", and are rounded to about 100 m before they are sent.
-- **Applicants.** The backend returns only the applicant number and message, so
-  that is what employers see. Workers never see a "places left" count.
+- **Applicants.** The employer who owns a job sees each applicant's name, number
+  and message, never their phone or email. Workers are told this before applying. Workers never see a "places left" count.
 - **Risk screening** is shown as a rule score out of 13 with the matched rules.
   It is never shown as a percentage or a fraud probability.
 - **Language.** Telugu and Hindi texts are loaded on demand. When signed in,

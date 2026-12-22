@@ -515,6 +515,12 @@ def test_other_employer_access_denied(
         headers=other["headers"],
     ).status_code == 404
 
+    assert client.get(
+        f"{BASE}/jobs/me/{job.id}/applications/"
+        f"{application['id']}",
+        headers=other["headers"],
+    ).status_code == 404
+
     assert review(
         client,
         other,
@@ -559,6 +565,70 @@ def test_other_worker_access_denied(
         other,
         application["id"],
     ).status_code == 404
+
+
+# ========================================
+# Test 9b: Applicant names are employer-only
+# ========================================
+
+def test_applicant_name_visible_to_job_owner_only(
+    client,
+    worker,
+    employer,
+    job,
+):
+
+    created = apply(client, worker, job.id)
+
+    assert created.status_code == 201
+
+    application_id = created.json()["id"]
+
+    job_url = f"{BASE}/jobs/me/{job.id}/applications"
+
+    listed = client.get(
+        job_url,
+        headers=employer["headers"],
+    ).json()["items"][0]
+
+    single = client.get(
+        f"{job_url}/{application_id}",
+        headers=employer["headers"],
+    ).json()
+
+    reviewed = review(
+        client,
+        employer,
+        job.id,
+        application_id,
+        "shortlisted",
+    ).json()
+
+    for item in (listed, single, reviewed):
+
+        assert item["applicant_name"] == (
+            "Recruitment Test User"
+        )
+
+        # Contact and account details stay private.
+
+        assert set(item) == (
+            set(created.json()) | {"applicant_name"}
+        )
+
+    own = client.get(
+        f"{BASE}/applications/me/{application_id}",
+        headers=worker["headers"],
+    ).json()
+
+    history = client.get(
+        f"{BASE}/applications/me",
+        headers=worker["headers"],
+    ).json()["items"][0]
+
+    for item in (created.json(), own, history):
+
+        assert "applicant_name" not in item
 
 
 # ========================================
