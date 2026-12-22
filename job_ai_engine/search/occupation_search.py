@@ -7,22 +7,67 @@ import argparse
 import re
 import unicodedata
 from pathlib import Path
+from job_ai_engine.search.indic_terms import has_indic, to_english, without_request_words
 
 ROOT = Path(__file__).resolve().parents[1]
 
 # Single-pass substitutions: longer phrases win, replacements are never reprocessed.
 PHRASES = {
-    'pani kavali': 'work wanted', 'pani kaavali': 'work wanted',
-    'kaam chahiye': 'work wanted', 'naukri chahiye': 'job wanted',
     'vyavasaya': 'agriculture', 'vyavasayam': 'agriculture',
     'vari kota': 'paddy harvesting', 'inti': 'household', 'vanta': 'cooking',
 }
+# Spellings people type, and what English speech recognition writes when it
+# hears Telugu or Hindi ("Vari Kotha Pani Ka Wali"). Whole phrases only:
+# "kotha" alone also means "new", and "pani" alone is Hindi for "water".
+_KAVALI = ('kavali', 'kaavali', 'kavaali', 'kaavaali', 'kawali', 'kaawali', 'kawaali', 'kavalli',
+           'kavale', 'ka wali', 'ka vali', 'kaa wali', 'kaa vali')
+_CHAHIYE = ('chahiye', 'chahie', 'chaahiye', 'chaiye', 'chahiya', 'chahiyeh')
+PHRASES.update({f'{w} {k}': 'work wanted' for w in ('pani', 'paani', 'panni') for k in _KAVALI})
+PHRASES.update({f'{w} {k}': 'job wanted' for w in ('udyogam', 'udyogham', 'job') for k in _KAVALI})
+PHRASES.update({f'{w} {c}': 'work wanted' for w in ('kaam', 'kam') for c in _CHAHIYE})
+PHRASES.update({f'{w} {c}': 'job wanted' for w in ('naukri', 'nokri', 'naukari', 'job') for c in _CHAHIYE})
+PHRASES.update({phrase: english for english, phrases in {
+    'paddy harvesting': 'vari kotha|vari kota|vari kotta|vari koata|vari koatha|vari kothalu|vari kotalu|varikota|varikotha|'
+                        'vari kose|dhan ki katai|dhaan ki katai|dhan katai|dhaan katai',
+    'agriculture': 'vyavasayapu|vyavasayam|vyvasayam|vyavasaayam|vyavasaaya',
+    'farming': 'kheti|kheti ka|kheti baadi|kheti badi',
+    'farm': 'polam|polam lo',
+    'cooking': 'vantha|khana banane|khana banane ka|khana banana|khaana banane|khaana banane ka',
+    'house cleaning': 'illu shubram|illu shubhram|illu subhram|ghar ki safai|ghar ki safai ka',
+    'gardening': 'thota pani|tota pani',
+    'driving': 'gaadi chalane|gaadi chalane ka|gadi chalane|gadi chalane ka',
+}.items() for phrase in phrases.split('|')})
 _PATTERN = re.compile(r'(?<!\w)(?:' + '|'.join(map(re.escape, sorted(PHRASES, key=len, reverse=True))) + r')(?!\w)')
 
 
 def normalize(query):
     text = ' '.join(unicodedata.normalize('NFKC', query).casefold().split())
     return _PATTERN.sub(lambda m: PHRASES[m.group()], text)
+
+
+def query_variants(query):
+    """English form first, then the original Telugu/Hindi without "I want" words.
+
+    English finds jobs posted in English; the original keeps finding jobs posted
+    in the same language. Queries in Latin script have one variant, as before.
+    """
+    text = ' '.join(unicodedata.normalize('NFKC', query).casefold().split())
+    variants = [normalize(to_english(text))]
+    if has_indic(text):
+        original = without_request_words(text)
+        if original not in variants:
+            variants.append(original)
+    return variants
+
+
+def ranked_candidates(searcher, queries, **filters):
+    """Score every variant and keep each job's best reranker result."""
+    best = {}
+    for query in queries:
+        for job in searcher.candidates(query, **filters):
+            if job['id'] not in best or job['reranker_score'] > best[job['id']]['reranker_score']:
+                best[job['id']] = job
+    return sorted(best.values(), key=lambda j: (-j['reranker_score'], j['id']))
 
 
 # Small extensible occupation vocabulary. These are role constraints, not a list
@@ -43,7 +88,7 @@ COMPILED = {role: re.compile(pattern) for role, pattern in ROLE_PATTERNS.items()
 
 
 def roles(text):
-    text = ' '.join(unicodedata.normalize('NFKC', text).casefold().split())
+    text = to_english(' '.join(unicodedata.normalize('NFKC', text).casefold().split()))
     found = {role for role, pattern in COMPILED.items() if pattern.search(text)}
     # Loco pilot is a train occupation, not an aircraft occupation.
     if 'train_driver' in found and re.search(r'\bloco\s+pilot\b', text):
@@ -71,10 +116,16 @@ def compatible(query, job):
     return not requested or bool(requested & job_roles(job))
 
 
-def select(searcher, ranked, query, cutoff=.01, k=5):
+# A result must also reach this share of the best result's reranker score. Chosen
+# with evaluation/check_search_scores.py on 49 sample jobs: .02 removed weak extras
+# at almost no cost, .05 and above began to hide relevant jobs. Recheck on real jobs.
+MIN_SHARE_OF_BEST = .02
+
+
+def select(searcher, ranked, query, cutoff=.01, k=5, relative_cutoff=0.0):
     # Filter BEFORE taking top K so rejected roles do not consume slots.
     eligible = [job for job in ranked if compatible(query, job)]
-    return searcher.select(eligible, cutoff, k, 0.0)
+    return searcher.select(eligible, cutoff, k, relative_cutoff)
 
 
 def evaluate(searcher, cutoff, k):
