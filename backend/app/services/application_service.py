@@ -17,6 +17,7 @@ from app.repositories import (
 )
 
 from app.schemas.application import (
+    ApplicationBase,
     ApplicationCreateRequest,
     ApplicationReviewRequest,
     ApplicationResponse,
@@ -245,12 +246,43 @@ class ApplicationService:
             )
 
     @staticmethod
+    def _shared_phone(
+        application: Application,
+        user: User,
+    ) -> str | None:
+
+        # Phone numbers are exchanged between the
+        # employer and the worker only after hiring.
+
+        if application.status != "accepted":
+            return None
+
+        return user.phone
+
+    @staticmethod
+    def _base_fields(
+        application: Application,
+    ) -> dict:
+
+        return ApplicationBase.model_validate(
+            application
+        ).model_dump()
+
+    @classmethod
     def _response(
+        cls,
         application: Application,
     ) -> ApplicationResponse:
 
-        return ApplicationResponse.model_validate(
-            application
+        # Callers must check that the application
+        # belongs to the requesting worker first.
+
+        return ApplicationResponse(
+            **cls._base_fields(application),
+            employer_phone=cls._shared_phone(
+                application,
+                application.job.employer,
+            ),
         )
 
     @classmethod
@@ -279,11 +311,16 @@ class ApplicationService:
     ) -> EmployerApplicationResponse:
 
         # Callers must check job ownership first:
-        # this response names the applicant.
+        # this response names the applicant, and
+        # includes their phone number once accepted.
 
         return EmployerApplicationResponse(
-            **cls._response(application).model_dump(),
+            **cls._base_fields(application),
             applicant_name=application.applicant.full_name,
+            applicant_phone=cls._shared_phone(
+                application,
+                application.applicant,
+            ),
         )
 
     @staticmethod

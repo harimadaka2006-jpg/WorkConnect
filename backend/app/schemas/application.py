@@ -72,7 +72,7 @@ class ApplicationReviewRequest(ApplicationRequest):
         return value
 
 
-class ApplicationResponse(BaseModel):
+class ApplicationBase(BaseModel):
 
     model_config = ConfigDict(
         from_attributes=True,
@@ -97,6 +97,14 @@ class ApplicationResponse(BaseModel):
     updated_at: datetime
 
 
+class ApplicationResponse(ApplicationBase):
+
+    # The worker's view. The employer's number is
+    # only set once the application is accepted.
+
+    employer_phone: str | None
+
+
 class ApplicationListResponse(BaseModel):
 
     items: list[ApplicationResponse]
@@ -108,11 +116,15 @@ class ApplicationListResponse(BaseModel):
     page_size: int = Field(ge=1, le=100)
 
 
-class EmployerApplicationResponse(ApplicationResponse):
+class EmployerApplicationResponse(ApplicationBase):
 
     # Only returned to the employer who owns the job.
 
     applicant_name: str
+
+    # Only set once the application is accepted.
+
+    applicant_phone: str | None
 
 
 class EmployerApplicationListResponse(BaseModel):

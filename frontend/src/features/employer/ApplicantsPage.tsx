@@ -6,6 +6,7 @@ import type { ApplicationStatus } from '../../services/api/endpoints'
 import type { ApplicationReviewRequest, EmployerApplicationResponse } from '../../types/contracts'
 import { useApplicants, useRecruitment, useReview } from './queries'
 import { ApplicationStatusBadge } from '../applications/StatusBadge'
+import { MyPhoneNotice, SharedPhone } from '../common/SharedPhone'
 import { Alert, Card, EmptyState, PageHeader, Skeleton } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { TextAreaField } from '../../components/ui/Field'
@@ -56,6 +57,7 @@ function ReviewDialog({ jobId, application, decision, onClose }: { jobId: number
       }
     >
       {decision !== 'shortlisted' && <p className="text-sm text-ink-muted">{t('applicants.final')}</p>}
+      {decision === 'accepted' && <MyPhoneNotice when="accepting" />}
       <TextAreaField label={t('applicants.note')} hint={t('applicants.noteHint')} maxLength={2000} showCount value={note} onChange={e => setNote(e.target.value)} />
       {review.isError && <Alert tone="danger">{apiErrorMessage(review.error, t)}</Alert>}
     </Modal>
@@ -92,6 +94,7 @@ export function ApplicantsPage() {
           <p className="text-sm text-ink-muted">{t(`postings.status.${s.job_status}`, { defaultValue: s.job_status })}</p>
         </Card>
       )}
+      {!!s?.accepted && <MyPhoneNotice when="hired" />}
       <ChipTabs
         label={t('myWork.filter')}
         value={status}
@@ -121,6 +124,7 @@ export function ApplicantsPage() {
                 <ApplicationStatusBadge status={application.status} />
               </div>
               <p className="text-sm text-ink-muted">{t('apply.appliedOn', { date: formatDate(application.created_at, i18n.resolvedLanguage ?? 'en') })}</p>
+              {application.status === 'accepted' && <SharedPhone of="worker" phone={application.applicant_phone} />}
               {application.cover_message ? (
                 <blockquote className="border-l-4 border-brand/40 pl-3 text-sm whitespace-pre-line">{application.cover_message}</blockquote>
               ) : (

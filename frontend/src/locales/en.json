@@ -200,7 +200,7 @@
     },
     "availableBadge": "Available for work",
     "notAvailableBadge": "Not looking for work",
-    "phoneHint": "Indian mobile numbers can be typed without +91.",
+    "phoneHint": "Indian mobile numbers can be typed without +91. Your number is shared only between you and the employer or worker once someone is hired.",
     "area": "Area or village",
     "areaHint": "Optional.",
     "coordsSaved": "Your map location is saved, so we can show jobs near you.",
@@ -374,7 +374,7 @@
     "remaining_one": "{{count}} place left",
     "remaining_other": "{{count}} places left",
     "complete": "Hiring complete",
-    "privacy": "You can see the names of people who applied to your job. Phone numbers and email addresses are not shown.",
+    "privacy": "You can see the names of people who applied to your job. Phone numbers appear only after you accept someone. Email addresses are never shown.",
     "empty": "No applicants here yet",
     "applicant": "Applicant #{{id}}",
     "noMessage": "No message.",
@@ -392,6 +392,20 @@
       "accepted": "Accept {{name}}?",
       "rejected": "Reject {{name}}?"
     }
+  },
+  "contact": {
+    "employerPhone": "Employer's phone:",
+    "workerPhone": "Worker's phone:",
+    "employerMissing": "Not added yet. It will appear here when the employer adds it.",
+    "workerMissing": "Not added yet. It will appear here when the worker adds it.",
+    "applying": "If the employer accepts you, they will see your phone number and you will see theirs. Until then, both stay hidden.",
+    "accepting": "When you accept, this worker will see your phone number and you will see theirs.",
+    "hired": "You have not added your phone number, so the other person cannot call you. Add it here and they will see it.",
+    "yourNumber": "Your number: {{phone}}",
+    "yourPhone": "Your phone number",
+    "save": "Save number",
+    "invalid": "Enter a valid phone number. Indian mobile numbers have 10 digits.",
+    "taken": "This number is already used by another account."
   },
   "post": {
     "stepOf": "Step {{step}} of {{total}}",

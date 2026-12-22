@@ -57,6 +57,7 @@ export interface ApplicationResponse {
   reviewed_at: string | null
   created_at: string
   updated_at: string
+  employer_phone: string | null
 }
 
 export interface EmployerApplicationListResponse {
@@ -77,6 +78,7 @@ export interface EmployerApplicationResponse {
   created_at: string
   updated_at: string
   applicant_name: string
+  applicant_phone: string | null
 }
 
 export interface ApplicationReviewRequest {

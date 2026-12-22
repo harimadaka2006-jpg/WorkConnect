@@ -51,7 +51,7 @@ test('smart search and recommendations work for a signed-in user (or fall back c
     await expect(page.getByRole('button', { name: 'Browse all' }).last()).toBeVisible()
   } else {
     expect(status).toBe(200)
-    await expect(page.getByText(/relevant jobs?|No relevant jobs found/)).toBeVisible()
+    await expect(page.getByText(/relevant jobs?|No relevant jobs found/).first()).toBeVisible()
   }
   // Results are cached: submitting the same search again must not call the AI again.
   let again = 0

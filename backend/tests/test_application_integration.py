@@ -108,11 +108,12 @@ def client(db):
 @pytest.fixture
 def make_user(db):
 
-    def create(*, admin=False):
+    def create(*, admin=False, phone=None):
 
         user = UserRepository(db).create(
             full_name="Recruitment Test User",
             email=f"{uuid4().hex}@example.com",
+            phone=phone,
             password_hash="test-only-hash",
         )
 
@@ -613,8 +614,11 @@ def test_applicant_name_visible_to_job_owner_only(
         # Contact and account details stay private.
 
         assert set(item) == (
-            set(created.json()) | {"applicant_name"}
+            set(created.json()) - {"employer_phone"}
+            | {"applicant_name", "applicant_phone"}
         )
+
+        assert item["applicant_phone"] is None
 
     own = client.get(
         f"{BASE}/applications/me/{application_id}",
@@ -629,6 +633,199 @@ def test_applicant_name_visible_to_job_owner_only(
     for item in (created.json(), own, history):
 
         assert "applicant_name" not in item
+
+        assert "applicant_phone" not in item
+
+
+# ========================================
+# Test 9c: Phone numbers after hiring
+# ========================================
+
+def set_phone(db, user, phone):
+
+    UserRepository(db).get_by_id(user["id"]).phone = phone
+
+    db.commit()
+
+
+def phones_seen(
+    client,
+    employer,
+    worker,
+    job_id,
+    application_id,
+):
+
+    """Every number each side can read, list and detail."""
+
+    def get(user, path):
+
+        response = client.get(
+            f"{BASE}{path}",
+            headers=user["headers"],
+        )
+
+        assert response.status_code == 200
+
+        return response.json()
+
+    jobs = f"/jobs/me/{job_id}/applications"
+
+    listed = {
+        item["id"]: item["applicant_phone"]
+        for item in get(employer, jobs)["items"]
+    }
+
+    history = {
+        item["id"]: item["employer_phone"]
+        for item in get(worker, "/applications/me")["items"]
+    }
+
+    single = get(employer, f"{jobs}/{application_id}")
+
+    own = get(worker, f"/applications/me/{application_id}")
+
+    assert listed[application_id] == single["applicant_phone"]
+
+    assert history[application_id] == own["employer_phone"]
+
+    return own["employer_phone"], single["applicant_phone"]
+
+
+def unique_phone():
+
+    return f"+9198{uuid4().int % 10**8:08d}"
+
+
+def test_phones_shared_only_after_acceptance(
+    db,
+    client,
+    worker,
+    employer,
+    job,
+):
+
+    employer_phone, worker_phone = unique_phone(), unique_phone()
+
+    set_phone(db, employer, employer_phone)
+
+    set_phone(db, worker, worker_phone)
+
+    created = apply(client, worker, job.id).json()
+
+    assert created["employer_phone"] is None
+
+    seen = (client, employer, worker, job.id, created["id"])
+
+    assert phones_seen(*seen) == (None, None)
+
+    shortlisted = review(
+        client, employer, job.id, created["id"], "shortlisted",
+    ).json()
+
+    assert shortlisted["applicant_phone"] is None
+
+    assert phones_seen(*seen) == (None, None)
+
+    accepted = review(
+        client, employer, job.id, created["id"], "accepted",
+    ).json()
+
+    assert accepted["applicant_phone"] == worker_phone
+
+    assert phones_seen(*seen) == (employer_phone, worker_phone)
+
+    # A number added, changed or removed later is followed.
+
+    set_phone(db, worker, None)
+
+    assert phones_seen(*seen) == (employer_phone, None)
+
+
+@pytest.mark.parametrize("outcome", ["rejected", "withdrawn"])
+def test_phones_stay_private_when_not_hired(
+    db,
+    client,
+    worker,
+    employer,
+    job,
+    outcome,
+):
+
+    set_phone(db, employer, unique_phone())
+
+    set_phone(db, worker, unique_phone())
+
+    application_id = apply(client, worker, job.id).json()["id"]
+
+    if outcome == "withdrawn":
+
+        response = withdraw(client, worker, application_id)
+
+        assert response.json()["employer_phone"] is None
+
+    else:
+
+        response = review(
+            client, employer, job.id, application_id, outcome,
+        )
+
+        assert response.json()["applicant_phone"] is None
+
+    assert response.status_code == 200
+
+    assert phones_seen(
+        client, employer, worker, job.id, application_id,
+    ) == (None, None)
+
+
+def test_filling_the_job_shares_only_the_hired_worker(
+    db,
+    client,
+    make_user,
+    make_job,
+    employer,
+):
+
+    employer_phone = unique_phone()
+
+    set_phone(db, employer, employer_phone)
+
+    hired_phone = unique_phone()
+
+    hired = make_user(phone=hired_phone)
+
+    other = make_user(phone=unique_phone())
+
+    job = make_job(capacity=1)
+
+    hired_id = apply(client, hired, job.id).json()["id"]
+
+    other_id = apply(client, other, job.id).json()["id"]
+
+    assert review(
+        client, employer, job.id, hired_id, "accepted",
+    ).status_code == 200
+
+    assert phones_seen(
+        client, employer, hired, job.id, hired_id,
+    ) == (employer_phone, hired_phone)
+
+    assert phones_seen(
+        client, employer, other, job.id, other_id,
+    ) == (None, None)
+
+    # Other people cannot open the hired application.
+
+    assert client.get(
+        f"{BASE}/applications/me/{hired_id}",
+        headers=other["headers"],
+    ).status_code == 404
+
+    assert client.get(
+        f"{BASE}/jobs/me/{job.id}/applications/{hired_id}",
+        headers=other["headers"],
+    ).status_code == 404
 
 
 # ========================================

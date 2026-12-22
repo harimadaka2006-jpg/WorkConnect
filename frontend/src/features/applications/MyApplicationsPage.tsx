@@ -11,6 +11,7 @@ import { MyWorkTabs } from './MyWork'
 import { publicJobQuery } from '../employer/queries'
 import { JobWage } from '../jobs/JobCard'
 import { jobPlace } from '../jobs/jobPlace'
+import { MyPhoneNotice, SharedPhone } from '../common/SharedPhone'
 import { Alert, Card, EmptyState, PageHeader, Skeleton } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { ChipTabs, Pager } from '../../components/ui/Tabs'
@@ -47,6 +48,7 @@ function ApplicationCard({ application, job, jobLoading }: { application: Applic
         </div>
       )}
       <p className="text-sm text-ink-muted">{t('apply.appliedOn', { date: formatDate(application.created_at, i18n.resolvedLanguage ?? 'en') })}</p>
+      {application.status === 'accepted' && <SharedPhone of="employer" phone={application.employer_phone} />}
       {application.employer_note && (
         <p className="rounded-lg bg-surface-sunken p-2 text-sm">
           <span className="font-semibold">{t('applications.employerNote')}</span> {application.employer_note}
@@ -107,6 +109,7 @@ export function MyApplicationsPage() {
           <Link to="/search" className="font-semibold text-brand underline">{t('myWork.findWork')}</Link>
         </EmptyState>
       )}
+      {items.some(a => a.status === 'accepted') && <MyPhoneNotice when="hired" />}
       <div className="space-y-3">
         {items.map(application => {
           const job = byId.get(application.job_id)

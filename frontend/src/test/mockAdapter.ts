@@ -49,7 +49,7 @@ export const sampleUser = {
   id: 7,
   full_name: 'Test Worker',
   email: 'worker@example.com',
-  phone: null,
+  phone: null as string | null,
   is_active: true,
   is_admin: false,
   is_email_verified: false,

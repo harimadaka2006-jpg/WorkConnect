@@ -6,6 +6,7 @@ import type { JobPublicResponse } from '../../types/contracts'
 import { useSession } from '../auth/SessionProvider'
 import { useApply, useMyApplicationForJob, useWithdraw, WITHDRAWABLE } from './queries'
 import { ApplicationStatusBadge } from './StatusBadge'
+import { MyPhoneNotice, SharedPhone } from '../common/SharedPhone'
 import { Alert, Skeleton } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { TextAreaField } from '../../components/ui/Field'
@@ -56,6 +57,12 @@ export function ApplyPanel({ job }: { job: JobPublicResponse }) {
           <ApplicationStatusBadge status={application.status} />
           <span className="text-sm text-ink-muted">{t('apply.appliedOn', { date: formatDate(application.created_at, lang) })}</span>
         </div>
+        {application.status === 'accepted' && (
+          <>
+            <SharedPhone of="employer" phone={application.employer_phone} />
+            <MyPhoneNotice when="hired" />
+          </>
+        )}
         {application.employer_note && (
           <p className="text-sm">
             <span className="font-semibold">{t('applications.employerNote')}</span> {application.employer_note}
@@ -127,6 +134,7 @@ export function ApplyPanel({ job }: { job: JobPublicResponse }) {
           showCount
           onChange={e => setMessage(e.target.value)}
         />
+        <MyPhoneNotice when="applying" />
         {apply.isError && <Alert tone="danger">{apiErrorMessage(apply.error, t)}</Alert>}
       </Modal>
     </>
