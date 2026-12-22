@@ -16,7 +16,8 @@ from starlette.concurrency import run_in_threadpool
 
 from job_ai_engine.core.engine import E5Encoder, JobEngine, BM25, tokens, job_text
 from job_ai_engine.search.rerank_search import RelevanceModel, RerankedSearch
-from job_ai_engine.search.occupation_search import normalize, select
+from job_ai_engine.search.occupation_search import (MIN_SHARE_OF_BEST, normalize, query_variants,
+                                                    ranked_candidates, select)
 from job_ai_engine.classification.classify_v2 import classify_v2
 from job_ai_engine.moderation.risk_screen import screen_post
 from job_ai_engine.voice.voice_search import transcribe
@@ -311,14 +312,15 @@ def create_app(encoder=None, scorer=None, token=None, whisper_factory=None, indi
 
     @app.post('/rank', dependencies=[Depends(authenticate)])
     def rank(body: RankRequest, r: Request):
-        query = normalize(body.query)
+        queries = query_variants(body.query)
+        query = queries[0]
         if not query or not body.documents:
             return {'normalized_query': query, 'hits': []}
         with r.app.state.model_lock:
             snapshot = Snapshot(body.documents, r.app.state.encoder)
             searcher = RerankedSearch(snapshot, r.app.state.scorer, 30)
-            ranked = searcher.candidates(query, **body.geo())
-            hits = select(searcher, ranked, query, .01, body.top_k)
+            ranked = ranked_candidates(searcher, queries, **body.geo())
+            hits = select(searcher, ranked, query, .01, body.top_k, MIN_SHARE_OF_BEST)
         return {'normalized_query': query, 'hits': [compact(j) for j in hits]}
 
     @app.post('/recommend', dependencies=[Depends(authenticate)])

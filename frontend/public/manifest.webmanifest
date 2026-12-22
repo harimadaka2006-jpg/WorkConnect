@@ -1,0 +1,11 @@
+{
+  "name": "WorkConnect",
+  "short_name": "WorkConnect",
+  "description": "Find local work and hire workers, in English, Telugu and Hindi.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#1f6b4a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
