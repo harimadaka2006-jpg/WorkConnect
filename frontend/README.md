@@ -119,7 +119,11 @@ e2e/integration/  Playwright specs for the real backend
 - **Location.** Coordinates are only requested after the user taps "Use my
   location", and are rounded to about 100 m before they are sent.
 - **Applicants.** The employer who owns a job sees each applicant's name, number
-  and message, never their phone or email. Workers are told this before applying. Workers never see a "places left" count.
+  and message, never their email. Workers never see a "places left" count.
+- **Phone numbers.** Once an application is accepted, that worker and that
+  employer see each other's phone number; the backend sends `null` in every other
+  status. Both are told before they apply or accept, and can add a missing
+  number on the spot.
 - **Risk screening** is shown as a rule score out of 13 with the matched rules.
   It is never shown as a percentage or a fraud probability.
 - **Language.** Telugu and Hindi texts are loaded on demand. When signed in,

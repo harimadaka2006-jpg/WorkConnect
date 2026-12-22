@@ -173,7 +173,7 @@ export function RegisterPage() {
             error={fieldError(formState.errors.email)}
             {...register('email')}
           />
-          <TextField label={t('auth.phone')} type="tel" autoComplete="tel" inputMode="tel" error={fieldError(formState.errors.phone)} {...register('phone')} />
+          <TextField label={t('auth.phone')} type="tel" autoComplete="tel" inputMode="tel" hint={t('profile.phoneHint')} error={fieldError(formState.errors.phone)} {...register('phone')} />
           <TextField
             label={t('auth.password')}
             type={showPassword ? 'text' : 'password'}

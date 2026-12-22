@@ -14,8 +14,9 @@ const job = {
   published_at: '2026-12-10T08:00:00', expires_at: null, created_at: '2026-12-10T08:00:00', updated_at: '2026-12-10T08:00:00',
 }
 const myJob = { ...job, id: 21, employer_id: sampleUser.id, title: 'Mason helper', status: 'draft', moderation_status: 'approved', risk_score: null, risk_reason: null, moderation_reason: null, content_hash: 'a'.repeat(64) }
-const application = { id: 31, job_id: 21, applicant_id: 318, cover_message: 'I can start Monday.', status: 'pending', employer_note: null, reviewed_at: null, created_at: '2026-12-13T08:00:00', updated_at: '2026-12-13T08:00:00' }
-const applicant = { ...application, applicant_name: 'Lakshmi Devi' }
+const application = { id: 31, job_id: 21, applicant_id: 318, cover_message: 'I can start Monday.', status: 'pending', employer_note: null, reviewed_at: null, created_at: '2026-12-13T08:00:00', updated_at: '2026-12-13T08:00:00', employer_phone: null as string | null }
+const { employer_phone: _hidden, ...sharedFields } = application
+const applicant = { ...sharedFields, applicant_name: 'Lakshmi Devi', applicant_phone: null as string | null }
 const profile = { id: 1, user_id: 7, bio: null, location: null, city: null, state: null, country: 'India', latitude: null, longitude: null, preferred_language: 'en', experience_years: '0.00', is_available_for_work: true, profile_image_url: null, created_at: '2026-12-01T10:00:00', updated_at: '2026-12-01T10:00:00' }
 const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, page_size: 20 })
 
@@ -137,6 +138,77 @@ describe('employer', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/my-work/postings'))
     expect(calls.find(c => c.url === '/ai/classify')?.body).toEqual({ title: 'Mason helper', description: 'Brick work for a two floor house.' })
     expect(calls.find(c => c.url === '/jobs' && c.method === 'POST')?.body).toMatchObject({ title: 'Mason helper', category: 'Construction', wage_amount: 750, location: 'Guntur' })
+  })
+})
+
+describe('phone numbers after hiring', () => {
+  const recruitment = { job_id: 21, job_title: 'Mason helper', job_status: 'open', workers_required: 5, total_applications: 2, pending: 1, shortlisted: 0, accepted: 1, rejected: 0, withdrawn: 0, remaining_positions: 4, hiring_complete: false }
+  const withPhone = { ...sampleUser, phone: '+919800000007' }
+
+  it('shows the hired worker as a call link and hides everyone else', async () => {
+    backend(call => {
+      if (call.url === '/jobs/me/21/recruitment') return { status: 200, data: recruitment }
+      if (call.url === '/jobs/me/21/applications') return { status: 200, data: page([{ ...applicant, status: 'accepted', applicant_phone: '+919800000001' }, { ...applicant, id: 32, applicant_name: 'Ravi' }]) }
+      return undefined
+    }, withPhone)
+    renderApp('/my-work/postings/21/applicants')
+    const [hired, pending] = await screen.findAllByTestId('applicant')
+    expect(within(hired).getByRole('link', { name: '+919800000001' })).toHaveAttribute('href', 'tel:+919800000001')
+    expect(within(pending).queryByTestId('shared-phone')).toBeNull()
+    expect(screen.queryByLabelText('Your phone number')).toBeNull()
+  })
+
+  it('tells the employer before accepting that numbers are exchanged', async () => {
+    backend(call => {
+      if (call.url === '/jobs/me/21/recruitment') return { status: 200, data: { ...recruitment, accepted: 0 } }
+      if (call.url === '/jobs/me/21/applications') return { status: 200, data: page([applicant]) }
+      return undefined
+    }, withPhone)
+    renderApp('/my-work/postings/21/applicants')
+    await userEvent.click(await screen.findByRole('button', { name: 'Shortlist' }))
+    expect(screen.queryByText(/When you accept, this worker will see/)).toBeNull()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Accept' }))
+    expect(screen.getByText(/When you accept, this worker will see your phone number/)).toBeInTheDocument()
+    expect(screen.getByText('Your number: +919800000007')).toBeInTheDocument()
+  })
+
+  it('lets a worker add a missing number while applying, keeping the message', async () => {
+    let attempt = 0
+    const calls = backend(call => {
+      if (call.url !== '/users/me') return undefined
+      attempt += 1
+      if (attempt === 1) return { status: 422, data: { detail: [{ loc: ['body', 'phone'], msg: 'Value error, Invalid phone number format' }] } }
+      if (attempt === 2) return { status: 409, data: { detail: 'Phone number is already in use' } }
+      return { status: 200, data: { ...sampleUser, phone: '+919800000007' } }
+    })
+    renderApp('/jobs/11')
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply now' }))
+    expect(screen.getByText(/If the employer accepts you, they will see your phone number/)).toBeInTheDocument()
+    await userEvent.type(screen.getByLabelText('Message to employer (optional)'), 'Hello')
+    await userEvent.type(screen.getByLabelText('Your phone number'), '9800000007')
+    const save = screen.getByRole('button', { name: 'Save number' })
+    await userEvent.click(save)
+    expect(await screen.findByText(/Enter a valid phone number/)).toBeInTheDocument()
+    await userEvent.click(save)
+    expect(await screen.findByText('This number is already used by another account.')).toBeInTheDocument()
+    await userEvent.click(save)
+    expect(await screen.findByText('Your number: +919800000007')).toBeInTheDocument()
+    expect(calls.filter(c => c.url === '/users/me').at(-1)?.body).toEqual({ phone: '9800000007' })
+    expect(screen.getByLabelText('Message to employer (optional)')).toHaveValue('Hello')
+  })
+
+  it('shows the employer number in My Work and asks a hired worker without one to add it', async () => {
+    backend(call =>
+      call.url === '/applications/me'
+        ? { status: 200, data: page([{ ...application, id: 1, job_id: 11, status: 'accepted', employer_phone: '+919800000002' }, { ...application, id: 2, job_id: 12, status: 'accepted' }, { ...application, id: 3, job_id: 13 }]) }
+        : undefined,
+    )
+    renderApp('/my-work')
+    expect(await screen.findByRole('link', { name: '+919800000002' })).toHaveAttribute('href', 'tel:+919800000002')
+    expect(screen.getAllByTestId('shared-phone')).toHaveLength(2)
+    expect(screen.getByText(/It will appear here when the employer adds it/)).toBeInTheDocument()
+    expect(screen.getAllByLabelText('Your phone number')).toHaveLength(1)
   })
 })
 

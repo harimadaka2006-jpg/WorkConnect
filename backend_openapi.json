@@ -3924,6 +3924,17 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "employer_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employer Phone"
           }
         },
         "type": "object",
@@ -3936,7 +3947,8 @@
           "employer_note",
           "reviewed_at",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "employer_phone"
         ],
         "title": "ApplicationResponse"
       },
@@ -4183,6 +4195,17 @@
           "applicant_name": {
             "type": "string",
             "title": "Applicant Name"
+          },
+          "applicant_phone": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Applicant Phone"
           }
         },
         "type": "object",
@@ -4196,7 +4219,8 @@
           "reviewed_at",
           "created_at",
           "updated_at",
-          "applicant_name"
+          "applicant_name",
+          "applicant_phone"
         ],
         "title": "EmployerApplicationResponse"
       },

@@ -9,6 +9,7 @@ from sqlalchemy.orm import Session, joinedload
 from sqlalchemy.sql.base import ExecutableOption
 
 from app.models.application import Application
+from app.models.job import Job
 from app.models.user import User
 
 from app.repositories.job_repository import JobRepository
@@ -165,6 +166,18 @@ class ApplicationRepository:
             conditions,
             page=page,
             page_size=page_size,
+            options=[
+                joinedload(
+                    Application.job,
+                    innerjoin=True,
+                )
+                .load_only(Job.employer_id)
+                .joinedload(
+                    Job.employer,
+                    innerjoin=True,
+                )
+                .load_only(User.phone)
+            ],
         )
 
     def list_by_job(
@@ -194,7 +207,10 @@ class ApplicationRepository:
                 joinedload(
                     Application.applicant,
                     innerjoin=True,
-                ).load_only(User.full_name)
+                ).load_only(
+                    User.full_name,
+                    User.phone,
+                )
             ],
         )
 

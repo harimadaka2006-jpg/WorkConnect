@@ -121,13 +121,14 @@ test('a draft job is not visible to workers', async ({ browser }) => {
   await expect(workerPage.getByText('No jobs match these filters.')).toBeVisible()
 })
 
-test('admin approves, employer publishes, worker saves and applies, employer shortlists', async ({ browser }) => {
+test('admin approves, employer publishes, worker saves and applies, employer shortlists and hires', async ({ browser }) => {
   test.skip(!ADMIN_EMAIL || !ADMIN_PASSWORD, 'Set E2E_ADMIN_EMAIL and E2E_ADMIN_PASSWORD to run the hiring flow')
   const admin = await (await browser.newContext()).newPage()
   await admin.goto('/login')
   await admin.getByLabel('Email').fill(ADMIN_EMAIL!)
   await admin.getByLabel('Password', { exact: true }).fill(ADMIN_PASSWORD!)
   await admin.getByRole('button', { name: 'Sign in' }).click()
+  await expect(admin).not.toHaveURL(/\/login$/)
   await admin.goto('/admin')
   await admin.getByRole('button', { name: jobTitle }).click()
   const review = admin.getByTestId('admin-review')
@@ -174,6 +175,27 @@ test('admin approves, employer publishes, worker saves and applies, employer sho
   await w.goto('/my-work')
   await expect(w.getByRole('article').filter({ hasText: jobTitle })).toContainText('Shortlisted')
   await expect(w.getByText('Please bring your own tools.')).toBeVisible()
+  await expect(w.getByTestId('shared-phone')).toHaveCount(0)
+
+  // Hiring exchanges phone numbers. Neither account registered with one.
+  const digits = () => `9${Math.floor(Math.random() * 1e9).toString().padStart(9, '0')}`
+  const employerPhone = digits()
+  const workerPhone = digits()
+  await applicant.getByRole('button', { name: 'Accept' }).click()
+  const dialog = page.getByRole('dialog')
+  await dialog.getByLabel('Your phone number').fill(employerPhone)
+  await dialog.getByRole('button', { name: 'Save number' }).click()
+  await expect(dialog.getByText(`Your number: +91${employerPhone}`)).toBeVisible()
+  await dialog.getByRole('button', { name: 'Accept', exact: true }).click()
+  await expect(applicant.getByTestId('shared-phone')).toContainText('Not added yet')
+
+  await w.reload()
+  await expect(w.getByRole('link', { name: `+91${employerPhone}` })).toBeVisible()
+  await w.getByLabel('Your phone number').fill(workerPhone)
+  await w.getByRole('button', { name: 'Save number' }).click()
+  await expect(w.getByLabel('Your phone number')).toHaveCount(0)
+  await page.reload()
+  await expect(applicant.getByRole('link', { name: `+91${workerPhone}` })).toBeVisible()
 })
 
 test('cleanup: the test job is taken down', async () => {
