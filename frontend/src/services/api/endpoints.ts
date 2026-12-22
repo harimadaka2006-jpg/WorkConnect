@@ -7,6 +7,8 @@ import type {
   ApplicationListResponse,
   ApplicationResponse,
   ApplicationReviewRequest,
+  EmployerApplicationListResponse,
+  EmployerApplicationResponse,
   AuthResponse,
   ClassificationResponse,
   EmployerJobListResponse,
@@ -108,11 +110,11 @@ export const employerJobsApi = {
     api.patch<JobResponse>(`/jobs/me/${jobId}/status`, { status }).then(r => r.data),
   applications: (jobId: number, params: PageParams & { status?: ApplicationStatus }, signal?: AbortSignal) =>
     api
-      .get<ApplicationListResponse>(`/jobs/me/${jobId}/applications`, { params: compact(params), signal })
+      .get<EmployerApplicationListResponse>(`/jobs/me/${jobId}/applications`, { params: compact(params), signal })
       .then(r => r.data),
   review: (jobId: number, applicationId: number, body: ApplicationReviewRequest) =>
     api
-      .patch<ApplicationResponse>(`/jobs/me/${jobId}/applications/${applicationId}/review`, body)
+      .patch<EmployerApplicationResponse>(`/jobs/me/${jobId}/applications/${applicationId}/review`, body)
       .then(r => r.data),
   recruitment: (jobId: number, signal?: AbortSignal) =>
     api.get<RecruitmentSummaryResponse>(`/jobs/me/${jobId}/recruitment`, { signal }).then(r => r.data),

@@ -164,6 +164,7 @@ test('admin approves, employer publishes, worker saves and applies, employer sho
   await page.getByTestId('notification').first().click()
   await expect(page).toHaveURL(/\/applicants$/)
   const applicant = page.getByTestId('applicant').first()
+  await expect(applicant).toContainText(worker.fullName)
   await applicant.getByRole('button', { name: 'Shortlist' }).click()
   await page.getByLabel('Note to the applicant (optional)').fill('Please bring your own tools.')
   const reviewed = page.waitForResponse(r => r.url().endsWith('/review'))

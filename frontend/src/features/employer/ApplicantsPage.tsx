@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ArrowLeft, Users } from 'lucide-react'
 import type { ApplicationStatus } from '../../services/api/endpoints'
-import type { ApplicationResponse, ApplicationReviewRequest } from '../../types/contracts'
+import type { ApplicationReviewRequest, EmployerApplicationResponse } from '../../types/contracts'
 import { useApplicants, useRecruitment, useReview } from './queries'
 import { ApplicationStatusBadge } from '../applications/StatusBadge'
 import { Alert, Card, EmptyState, PageHeader, Skeleton } from '../../components/ui/Feedback'
@@ -25,14 +25,14 @@ const NEXT: Record<ApplicationStatus, Decision[]> = {
   withdrawn: [],
 }
 
-function ReviewDialog({ jobId, application, decision, onClose }: { jobId: number; application: ApplicationResponse; decision: Decision; onClose: () => void }) {
+function ReviewDialog({ jobId, application, decision, onClose }: { jobId: number; application: EmployerApplicationResponse; decision: Decision; onClose: () => void }) {
   const { t } = useTranslation()
   const review = useReview(jobId)
   const [note, setNote] = useState(application.employer_note ?? '')
   return (
     <Modal
       open
-      title={t(`applicants.confirm.${decision}`, { id: application.applicant_id })}
+      title={t(`applicants.confirm.${decision}`, { name: application.applicant_name })}
       busy={review.isPending}
       onClose={onClose}
       footer={
@@ -70,7 +70,7 @@ export function ApplicantsPage() {
   const [page, setPage] = useState(1)
   const summary = useRecruitment(id)
   const list = useApplicants(id, status, page)
-  const [reviewing, setReviewing] = useState<{ application: ApplicationResponse; decision: Decision } | null>(null)
+  const [reviewing, setReviewing] = useState<{ application: EmployerApplicationResponse; decision: Decision } | null>(null)
   const s = summary.data
   const counts: Partial<Record<ApplicationStatus | '', number>> = s
     ? { '': s.total_applications, pending: s.pending, shortlisted: s.shortlisted, accepted: s.accepted, rejected: s.rejected, withdrawn: s.withdrawn }
@@ -114,7 +114,10 @@ export function ApplicantsPage() {
           return (
             <Card as="article" key={application.id} className="space-y-2" data-testid="applicant">
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="font-bold">{t('applicants.applicant', { id: application.applicant_id })}</p>
+                <div className="min-w-0">
+                  <p className="font-bold break-words">{application.applicant_name}</p>
+                  <p className="text-sm text-ink-muted">{t('applicants.applicant', { id: application.applicant_id })}</p>
+                </div>
                 <ApplicationStatusBadge status={application.status} />
               </div>
               <p className="text-sm text-ink-muted">{t('apply.appliedOn', { date: formatDate(application.created_at, i18n.resolvedLanguage ?? 'en') })}</p>

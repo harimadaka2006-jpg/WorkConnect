@@ -59,6 +59,26 @@ export interface ApplicationResponse {
   updated_at: string
 }
 
+export interface EmployerApplicationListResponse {
+  items: Array<EmployerApplicationResponse>
+  total: number
+  page: number
+  page_size: number
+}
+
+export interface EmployerApplicationResponse {
+  id: number
+  job_id: number
+  applicant_id: number
+  cover_message: string | null
+  status: "pending" | "shortlisted" | "accepted" | "rejected" | "withdrawn"
+  employer_note: string | null
+  reviewed_at: string | null
+  created_at: string
+  updated_at: string
+  applicant_name: string
+}
+
 export interface ApplicationReviewRequest {
   status: "shortlisted" | "accepted" | "rejected"
   employer_note?: string | null

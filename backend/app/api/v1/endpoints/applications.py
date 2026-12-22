@@ -19,6 +19,8 @@ from app.schemas.application import (
     ApplicationReviewRequest,
     ApplicationResponse,
     ApplicationListResponse,
+    EmployerApplicationResponse,
+    EmployerApplicationListResponse,
     ApplicationStatus,
     RecruitmentSummaryResponse,
 )
@@ -133,7 +135,7 @@ def withdraw_application(
 
 @router.get(
     "/jobs/me/{job_id}/applications",
-    response_model=ApplicationListResponse,
+    response_model=EmployerApplicationListResponse,
 )
 def list_job_applications(
     job_id: JobPathId,
@@ -167,7 +169,7 @@ def list_job_applications(
 
 @router.get(
     "/jobs/me/{job_id}/applications/{application_id}",
-    response_model=ApplicationResponse,
+    response_model=EmployerApplicationResponse,
 )
 def get_job_application(
     job_id: JobPathId,
@@ -190,7 +192,7 @@ def get_job_application(
 @router.patch(
     "/jobs/me/{job_id}/applications/"
     "{application_id}/review",
-    response_model=ApplicationResponse,
+    response_model=EmployerApplicationResponse,
 )
 def review_application(
     job_id: JobPathId,

@@ -21,6 +21,8 @@ from app.schemas.application import (
     ApplicationReviewRequest,
     ApplicationResponse,
     ApplicationListResponse,
+    EmployerApplicationResponse,
+    EmployerApplicationListResponse,
     ApplicationStatus,
     RecruitmentSummaryResponse,
 )
@@ -268,6 +270,20 @@ class ApplicationService:
             total=total,
             page=page,
             page_size=page_size,
+        )
+
+    @classmethod
+    def _employer_response(
+        cls,
+        application: Application,
+    ) -> EmployerApplicationResponse:
+
+        # Callers must check job ownership first:
+        # this response names the applicant.
+
+        return EmployerApplicationResponse(
+            **cls._response(application).model_dump(),
+            applicant_name=application.applicant.full_name,
         )
 
     @staticmethod
@@ -626,7 +642,7 @@ class ApplicationService:
         status: ApplicationStatus | None = None,
         page: int = 1,
         page_size: int = 20,
-    ) -> ApplicationListResponse:
+    ) -> EmployerApplicationListResponse:
 
         self._require_active_account(employer_id)
 
@@ -644,11 +660,14 @@ class ApplicationService:
             )
         )
 
-        return self._list_response(
-            applications,
-            total,
-            page,
-            page_size,
+        return EmployerApplicationListResponse(
+            items=[
+                self._employer_response(application)
+                for application in applications
+            ],
+            total=total,
+            page=page,
+            page_size=page_size,
         )
 
     def get_job_application(
@@ -656,7 +675,7 @@ class ApplicationService:
         employer_id: int,
         job_id: int,
         application_id: int,
-    ) -> ApplicationResponse:
+    ) -> EmployerApplicationResponse:
 
         self._require_active_account(employer_id)
 
@@ -674,7 +693,7 @@ class ApplicationService:
             job_id,
         )
 
-        return self._response(application)
+        return self._employer_response(application)
 
     # ========================================
     # Automatically finish recruitment
@@ -753,7 +772,7 @@ class ApplicationService:
         job_id: int,
         application_id: int,
         request: ApplicationReviewRequest,
-    ) -> ApplicationResponse:
+    ) -> EmployerApplicationResponse:
 
         try:
 
@@ -858,7 +877,7 @@ class ApplicationService:
 
                 self._finish_recruitment(job)
 
-            response = self._response(application)
+            response = self._employer_response(application)
 
             self.db.commit()
 

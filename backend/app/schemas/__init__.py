@@ -136,6 +136,8 @@ from app.schemas.application import (
     ApplicationReviewRequest,
     ApplicationResponse,
     ApplicationListResponse,
+    EmployerApplicationResponse,
+    EmployerApplicationListResponse,
     RecruitmentSummaryResponse,
 )
 
@@ -146,6 +148,8 @@ __all__ += [
     "ApplicationReviewRequest",
     "ApplicationResponse",
     "ApplicationListResponse",
+    "EmployerApplicationResponse",
+    "EmployerApplicationListResponse",
     "RecruitmentSummaryResponse",
 ]
 

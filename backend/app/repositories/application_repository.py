@@ -1,12 +1,15 @@
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from datetime import datetime, timezone
 
 from sqlalchemy import select, func
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.sql.base import ExecutableOption
 
 from app.models.application import Application
+from app.models.user import User
 
 from app.repositories.job_repository import JobRepository
 
@@ -187,6 +190,12 @@ class ApplicationRepository:
             conditions,
             page=page,
             page_size=page_size,
+            options=[
+                joinedload(
+                    Application.applicant,
+                    innerjoin=True,
+                ).load_only(User.full_name)
+            ],
         )
 
     def _paginate(
@@ -195,6 +204,7 @@ class ApplicationRepository:
         *,
         page: int,
         page_size: int,
+        options: Sequence[ExecutableOption] = (),
     ) -> tuple[list[Application], int]:
 
         JobRepository.validate_pagination(
@@ -215,6 +225,7 @@ class ApplicationRepository:
         statement = (
             select(Application)
             .where(*conditions)
+            .options(*options)
             .order_by(
                 Application.created_at.desc(),
                 Application.id.desc(),
