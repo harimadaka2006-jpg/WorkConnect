@@ -72,6 +72,8 @@ try {
         }
         'backend' {
             Set-Location (Join-Path $root 'backend')
+            # Safe because the backend listens on 127.0.0.1 only (see demo.ps1).
+            $env:TRUST_CF_CONNECTING_IP = 'true'
             & $backendPython -m uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --no-access-log
             Check-Exit 'Backend stopped with an error'
         }

@@ -1,5 +1,6 @@
 """Single-process HTTP admission controls; no external service required."""
 import asyncio
+import ipaddress
 import json
 import logging
 import math
@@ -36,6 +37,31 @@ class RateLimiter:
                 return max(1, math.ceil(60 - (now - bucket[0])))
             bucket.append(now)
             return 0
+
+
+def visitor_key(scope, trust_cloudflare=False):
+    """Address used for rate limits: the ASGI peer, or the visitor named by a local tunnel.
+
+    CF-Connecting-IP counts only when it is enabled and the peer is this computer.
+    IPv6 visitors are grouped by /64, the block a single connection usually owns.
+    """
+    peer = (scope.get('client') or ('unknown', 0))[0]
+    if not trust_cloudflare:
+        return peer
+    try:
+        if not ipaddress.ip_address(peer).is_loopback:
+            return peer
+        values = [v for k, v in scope.get('headers', []) if k.lower() == b'cf-connecting-ip']
+        if len(values) != 1:
+            return peer
+        address = ipaddress.ip_address(values[0].decode('ascii').strip())
+    except ValueError:
+        return peer
+    if address.version == 6:
+        if address.ipv4_mapped:
+            return str(address.ipv4_mapped)
+        return str(ipaddress.ip_network((int(address), 64), strict=False))
+    return str(address)
 
 
 class HTTPHardening:
@@ -96,8 +122,8 @@ class HTTPHardening:
 
         try:
             if c.HARDEN_RATE_ENABLED and method != 'OPTIONS':
-                # ASGI peer only. Launcher disables untrusted forwarded IP headers.
-                ip = (scope.get('client') or ('unknown', 0))[0]
+                # Launcher disables X-Forwarded-For; see visitor_key for the tunnel case.
+                ip = visitor_key(scope, getattr(c, 'TRUST_CF_CONNECTING_IP', False))
                 retry = self.rate.allow((ip, 'all'), c.RATE_GENERAL)
                 if not retry and bucket != 'general':
                     retry = self.rate.allow((ip, bucket), limit)
