@@ -7,7 +7,7 @@ from fastapi import FastAPI, Request
 from fastapi.testclient import TestClient
 from starlette.middleware.cors import CORSMiddleware
 from starlette.middleware.trustedhost import TrustedHostMiddleware
-from app.core.hardening import RateLimiter, HTTPHardening
+from app.core.hardening import RateLimiter, HTTPHardening, visitor_key
 
 
 def config(**kw):
@@ -125,3 +125,29 @@ def test_ai_concurrency_and_release():
 def test_hsts_opt_in():
     with TestClient(build(HARDEN_HSTS=True)) as c:
         assert c.post('/echo').headers['strict-transport-security']=='max-age=31536000'
+
+
+def scope_for(peer, *values):
+    return {'client': (peer, 1), 'headers': [(b'cf-connecting-ip', v) for v in values]}
+
+
+@pytest.mark.parametrize('peer,values,trust,expected', [
+    ('127.0.0.1', [b'203.0.113.9'], True, '203.0.113.9'),
+    ('127.0.0.1', [b'203.0.113.9'], False, '127.0.0.1'),
+    ('198.51.100.7', [b'203.0.113.9'], True, '198.51.100.7'),
+    ('127.0.0.1', [], True, '127.0.0.1'),
+    ('127.0.0.1', [b'not-an-ip'], True, '127.0.0.1'),
+    ('127.0.0.1', [b'\xff'], True, '127.0.0.1'),
+    ('127.0.0.1', [b'203.0.113.9', b'203.0.113.8'], True, '127.0.0.1'),
+    ('127.0.0.1', [b'2001:db8:1:2:3::4'], True, '2001:db8:1:2::/64'),
+    ('127.0.0.1', [b'::ffff:203.0.113.9'], True, '203.0.113.9'),
+])
+def test_visitor_key(peer, values, trust, expected):
+    assert visitor_key(scope_for(peer, *values), trust) == expected
+
+
+def test_tunnel_visitors_have_separate_login_limits():
+    with TestClient(build(TRUST_CF_CONNECTING_IP=True), client=('127.0.0.1', 5000)) as c:
+        def login(ip): return c.post('/api/v1/auth/login', headers={'CF-Connecting-IP': ip}).status_code
+        assert [login('203.0.113.1') for _ in range(3)] == [200, 200, 429]
+        assert login('203.0.113.2') == 200

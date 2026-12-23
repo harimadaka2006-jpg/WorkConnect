@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     HTTP_MAX_INFLIGHT: int = Field(default=32, ge=1, le=128)
     AI_MAX_INFLIGHT: int = Field(default=2, ge=1, le=8)
     HARDEN_HSTS: bool = False
+    # Count limits per visitor behind a Cloudflare tunnel. Only safe while the
+    # backend listens on 127.0.0.1, so that only this computer can reach it.
+    TRUST_CF_CONNECTING_IP: bool = False
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]
     TRUSTED_HOSTS: list[str] = ["localhost", "127.0.0.1", "testserver"]
 
