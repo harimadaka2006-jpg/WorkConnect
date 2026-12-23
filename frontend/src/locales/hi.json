@@ -321,7 +321,14 @@
     "noApplications": "यहाँ अभी कोई आवेदन नहीं",
     "findWork": "काम खोजें",
     "jobNumber": "नौकरी #{{id}}",
-    "jobNotPublic": "अब सूची में नहीं"
+    "jobState": {
+      "open": "खुली",
+      "filled": "सभी जगहें भर गईं",
+      "closed": "नियोक्ता ने बंद की",
+      "cancelled": "नियोक्ता ने रद्द की",
+      "expired": "आवेदन की तारीख निकल गई",
+      "unavailable": "अभी उपलब्ध नहीं है"
+    }
   },
   "postings": {
     "status": {

@@ -1,14 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { useQueries } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ClipboardList } from 'lucide-react'
 import type { ApplicationStatus } from '../../services/api/endpoints'
-import type { ApplicationResponse, JobPublicResponse } from '../../types/contracts'
+import type { ApplicationResponse } from '../../types/contracts'
 import { useMyApplications, useWithdraw, WITHDRAWABLE } from './queries'
 import { ApplicationStatusBadge } from './StatusBadge'
 import { MyWorkTabs } from './MyWork'
-import { publicJobQuery } from '../employer/queries'
 import { JobWage } from '../jobs/JobCard'
 import { jobPlace } from '../jobs/jobPlace'
 import { MyPhoneNotice, SharedPhone } from '../common/SharedPhone'
@@ -21,23 +19,20 @@ import { formatDate } from '../../lib/format'
 
 const FILTERS: Array<ApplicationStatus | ''> = ['', 'pending', 'shortlisted', 'accepted', 'rejected', 'withdrawn']
 
-function ApplicationCard({ application, job, jobLoading }: { application: ApplicationResponse; job: JobPublicResponse | undefined; jobLoading: boolean }) {
+function ApplicationCard({ application }: { application: ApplicationResponse }) {
+  const { job, job_state: jobState } = application
   const { t, i18n } = useTranslation()
   const withdraw = useWithdraw()
   const [confirm, setConfirm] = useState(false)
   return (
     <Card as="article" className="space-y-2">
       <div className="flex flex-wrap items-start justify-between gap-2">
-        {jobLoading ? (
-          <Skeleton className="h-6 w-48" />
-        ) : job ? (
+        {job ? (
           <Link to={`/jobs/${job.id}`} className="text-lg font-bold hover:underline">
             {job.title}
           </Link>
         ) : (
-          <p className="text-lg font-bold">
-            {t('myWork.jobNumber', { id: application.job_id })} <span className="text-sm font-normal text-ink-muted">· {t('myWork.jobNotPublic')}</span>
-          </p>
+          <p className="text-lg font-bold">{t('myWork.jobNumber', { id: application.job_id })}</p>
         )}
         <ApplicationStatusBadge status={application.status} />
       </div>
@@ -47,6 +42,7 @@ function ApplicationCard({ application, job, jobLoading }: { application: Applic
           <span>{jobPlace(job)}</span>
         </div>
       )}
+      {jobState !== 'open' && <p className="text-sm font-medium">{t(`myWork.jobState.${jobState}`)}</p>}
       <p className="text-sm text-ink-muted">{t('apply.appliedOn', { date: formatDate(application.created_at, i18n.resolvedLanguage ?? 'en') })}</p>
       {application.status === 'accepted' && <SharedPhone of="employer" phone={application.employer_phone} />}
       {application.employer_note && (
@@ -81,10 +77,6 @@ export function MyApplicationsPage() {
   const [page, setPage] = useState(1)
   const list = useMyApplications(status, page)
   const items = list.data?.items ?? []
-  // Titles come from the public job endpoint; closed jobs are no longer public.
-  const jobs = useQueries({ queries: [...new Set(items.map(a => a.job_id))].map(id => publicJobQuery(id)) })
-  const byId = new Map<number, { data?: JobPublicResponse; isPending: boolean }>()
-  ;[...new Set(items.map(a => a.job_id))].forEach((id, i) => byId.set(id, jobs[i]))
   return (
     <div className="space-y-4">
       <PageHeader title={t('nav.myWork')} />
@@ -111,10 +103,9 @@ export function MyApplicationsPage() {
       )}
       {items.some(a => a.status === 'accepted') && <MyPhoneNotice when="hired" />}
       <div className="space-y-3">
-        {items.map(application => {
-          const job = byId.get(application.job_id)
-          return <ApplicationCard key={application.id} application={application} job={job?.data} jobLoading={!!job?.isPending} />
-        })}
+        {items.map(application => (
+          <ApplicationCard key={application.id} application={application} />
+        ))}
       </div>
       {list.data && <Pager page={page} total={list.data.total} pageSize={20} busy={list.isFetching} onPage={setPage} />}
     </div>

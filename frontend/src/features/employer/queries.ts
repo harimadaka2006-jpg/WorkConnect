@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { employerJobsApi, jobsApi, type ApplicationStatus, type JobStatus } from '../../services/api/endpoints'
+import { employerJobsApi, type ApplicationStatus, type JobStatus } from '../../services/api/endpoints'
 import type { ApplicationReviewRequest, JobCreateRequest, JobUpdateRequest } from '../../types/contracts'
 import { useSession } from '../auth/SessionProvider'
 
@@ -82,14 +82,4 @@ export function useReview(jobId: number) {
       employerJobsApi.review(jobId, applicationId, body),
     onSuccess: invalidate,
   })
-}
-
-/** Public job lookup used to show titles next to a worker's applications. */
-export function publicJobQuery(jobId: number) {
-  return {
-    queryKey: ['jobs', 'detail', jobId] as const,
-    queryFn: ({ signal }: { signal: AbortSignal }) => jobsApi.get(jobId, signal),
-    retry: false,
-    staleTime: 5 * 60_000,
-  }
 }

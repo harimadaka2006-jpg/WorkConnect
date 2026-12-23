@@ -171,12 +171,14 @@ class ApplicationRepository:
                     Application.job,
                     innerjoin=True,
                 )
-                .load_only(Job.employer_id)
                 .joinedload(
                     Job.employer,
                     innerjoin=True,
                 )
-                .load_only(User.phone)
+                .load_only(
+                    User.phone,
+                    User.is_active,
+                )
             ],
         )
 

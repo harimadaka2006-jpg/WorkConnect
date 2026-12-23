@@ -3935,6 +3935,28 @@
               }
             ],
             "title": "Employer Phone"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobPublicResponse"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "job_state": {
+            "type": "string",
+            "enum": [
+              "open",
+              "filled",
+              "closed",
+              "cancelled",
+              "expired",
+              "unavailable"
+            ],
+            "title": "Job State"
           }
         },
         "type": "object",
@@ -3948,7 +3970,9 @@
           "reviewed_at",
           "created_at",
           "updated_at",
-          "employer_phone"
+          "employer_phone",
+          "job",
+          "job_state"
         ],
         "title": "ApplicationResponse"
       },
