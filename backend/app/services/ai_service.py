@@ -124,10 +124,10 @@ class AIService:
         history += [dict(kind='save',job_id=jid,ts=epoch(ts)) for jid,ts in saved.items()]
         history += [dict(kind='apply',job_id=jid,ts=epoch(ts)) for jid,ts in applied.items()]
         history = sorted(history, key=lambda e:-e['ts'])[:300]
-        skill_names = self.db.scalars(select(Skill.name).join(UserSkill, UserSkill.skill_id == Skill.id)
+        skills = self.db.execute(select(Skill.name, Skill.category).join(UserSkill, UserSkill.skill_id == Skill.id)
             .where(UserSkill.user_id == user_id).order_by(Skill.name).limit(30)).all()
-        profile_text = ', '.join(skill_names)[:500] or None
-        return history, profile_text
+        profile_text = ', '.join(name for name, _ in skills)[:500] or None
+        return history, profile_text, sorted({category for _, category in skills})
 
     def _peers(self, user_id, ids, history):
         target_ids = {e['job_id'] for e in history if e['kind'] in ('click','save','apply') and 'job_id' in e}
@@ -227,13 +227,13 @@ class AIService:
             self._active(user_id)
             docs, missing = self._catalog(user_id, request)
             ids = {d['id'] for d in docs}
-            history, profile = self._preferences(user_id, ids)
+            history, profile, profile_categories = self._preferences(user_id, ids)
             peers = self._peers(user_id, ids, history)
             excluded = self._exclusions(user_id, ids)
             self.db.rollback()
             from app.ai.client import Ranking
             ranking = self.client.recommend(dict(documents=docs, top_k=request.top_k, **request.geo(),
-                        history=history, profile_text=profile, peers=peers, exclude_ids=sorted(excluded))) if docs else Ranking(hits=[])
+                        history=history, profile_text=profile, profile_categories=profile_categories, peers=peers, exclude_ids=sorted(excluded))) if docs else Ranking(hits=[])
             self._active(user_id)
             result = self._hydrate(user_id, request, docs, ranking, missing, recommendations=True)
             self.db.rollback()

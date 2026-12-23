@@ -71,6 +71,9 @@ class RankedJob(BaseModel):
     distance_km: float | None = None
     content_score: float | None = None
     collaborative_score: float | None = None
+    # Recommendations only: linked to this person's skills or activity. None when
+    # nothing is known about them yet, and in search results.
+    related: bool | None = None
 
 
 class AIResults(BaseModel):

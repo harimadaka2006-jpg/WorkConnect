@@ -369,6 +369,7 @@ export interface RankedJob {
   distance_km?: number | null
   content_score?: number | null
   collaborative_score?: number | null
+  related?: boolean | null
 }
 
 export interface RecruitmentSummaryResponse {
