@@ -6233,6 +6233,17 @@
               }
             ],
             "title": "Collaborative Score"
+          },
+          "related": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Related"
           }
         },
         "type": "object",

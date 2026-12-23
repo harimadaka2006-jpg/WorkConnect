@@ -9,6 +9,7 @@ import { CategoryChips } from '../jobs/CategoryChips'
 import { isCatalogTooLarge } from '../jobs/aiErrors'
 import { Alert, EmptyState } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
+import type { RankedJob } from '../../types/contracts'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { CompletenessCard } from '../account/CompletenessCard'
 
@@ -60,49 +61,64 @@ function Recommendations() {
   const [dismissed, setDismissed] = useState<Set<number>>(() => new Set())
   const recs = useRecommendations({ top_k: 9 }, nonce)
   const items = recs.data?.items.filter(item => !dismissed.has(item.job.id)) ?? []
+  // Only an explicit false is unrelated: new accounts have no marks at all.
+  const recommended = items.filter(item => item.related !== false)
+  const others = items.filter(item => item.related === false)
+  const grid = (list: RankedJob[]) => (
+    <JobGrid>
+      {list.map(item => (
+        <JobCard
+          key={item.job.id}
+          job={item.job}
+          distanceKm={item.distance_km}
+          source="recommendation"
+          onDismiss={() => setDismissed(prev => new Set(prev).add(item.job.id))}
+        />
+      ))}
+    </JobGrid>
+  )
   return (
-    <section aria-labelledby="recs-title" className="space-y-3">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div>
-          <h2 id="recs-title" className="flex items-center gap-2 text-xl font-bold">
-            <Sparkles aria-hidden className="size-5 text-brand" />
-            {t('home.recommendedTitle')}
-          </h2>
-          <p className="text-sm text-ink-muted">{t('home.recommendedHint')}</p>
+    <>
+      <section aria-labelledby="recs-title" className="space-y-3">
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <h2 id="recs-title" className="flex items-center gap-2 text-xl font-bold">
+              <Sparkles aria-hidden className="size-5 text-brand" />
+              {t('home.recommendedTitle')}
+            </h2>
+            <p className="text-sm text-ink-muted">{t('home.recommendedHint')}</p>
+          </div>
+          <Button variant="secondary" size="sm" onClick={() => setNonce(n => n + 1)} loading={recs.isFetching} disabled={recs.isFetching}>
+            <RefreshCw aria-hidden className="size-4" />
+            {t('home.refresh')}
+          </Button>
         </div>
-        <Button variant="secondary" size="sm" onClick={() => setNonce(n => n + 1)} loading={recs.isFetching} disabled={recs.isFetching}>
-          <RefreshCw aria-hidden className="size-4" />
-          {t('home.refresh')}
-        </Button>
-      </div>
-      {recs.isPending && <JobGridSkeleton />}
-      {recs.isError && (
-        <Alert tone="warning">
-          {isCatalogTooLarge(recs.error) ? t('home.catalogTooLarge') : recs.error && apiErrorMessage(recs.error, t)}{' '}
-          {!isCatalogTooLarge(recs.error) && t('home.aiUnavailable')}
-        </Alert>
+        {recs.isPending && <JobGridSkeleton />}
+        {recs.isError && (
+          <Alert tone="warning">
+            {isCatalogTooLarge(recs.error) ? t('home.catalogTooLarge') : recs.error && apiErrorMessage(recs.error, t)}{' '}
+            {!isCatalogTooLarge(recs.error) && t('home.aiUnavailable')}
+          </Alert>
+        )}
+        {recs.data && (
+          <>
+            {recs.data.unindexed_candidates > 0 && <Alert tone="info">{t('home.notIndexed')}</Alert>}
+            {recommended.length ? grid(recommended) : <EmptyState title={t(others.length ? 'home.noMatches' : 'home.emptyRecommendations')} />}
+          </>
+        )}
+      </section>
+      {others.length > 0 && (
+        <section aria-labelledby="others-title" className="space-y-3">
+          <div>
+            <h2 id="others-title" className="text-xl font-bold">
+              {t('home.otherTitle')}
+            </h2>
+            <p className="text-sm text-ink-muted">{t('home.otherHint')}</p>
+          </div>
+          {grid(others)}
+        </section>
       )}
-      {recs.data && (
-        <>
-          {recs.data.unindexed_candidates > 0 && <Alert tone="info">{t('home.notIndexed')}</Alert>}
-          {items.length ? (
-            <JobGrid>
-              {items.map(item => (
-                <JobCard
-                  key={item.job.id}
-                  job={item.job}
-                  distanceKm={item.distance_km}
-                  source="recommendation"
-                  onDismiss={() => setDismissed(prev => new Set(prev).add(item.job.id))}
-                />
-              ))}
-            </JobGrid>
-          ) : (
-            <EmptyState title={t('home.emptyRecommendations')} />
-          )}
-        </>
-      )}
-    </section>
+    </>
   )
 }
 

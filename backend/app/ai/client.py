@@ -36,6 +36,7 @@ class Hit(Contract):
     distance_km: float | None = Field(default=None, ge=0)
     content_score: float | None = None
     collaborative_score: float | None = Field(default=None, ge=0, le=1)
+    related: bool | None = None
 
 
 class Ranking(Contract):

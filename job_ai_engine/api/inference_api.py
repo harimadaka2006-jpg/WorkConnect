@@ -2,7 +2,7 @@
 from contextlib import asynccontextmanager
 from io import BytesIO
 from threading import RLock
-from collections import Counter, defaultdict
+from collections import Counter, OrderedDict, defaultdict
 from typing import Literal
 import math
 import os
@@ -33,6 +33,11 @@ MAX_AUDIO = 10 * 1024 * 1024
 MAX_SAMPLES = 30 * 16000
 WEIGHTS = {'search': 1., 'view': .5, 'click': 1.5, 'save': 3., 'apply': 5.}
 STRONG = {'click': 1.5, 'save': 3., 'apply': 5.}
+PROFILE_WEIGHT = 2.  # All profile skills together; one fresh search weighs 1.
+MAX_ACTIVITY_WEIGHT = 3.  # However much someone searches, their skills keep about 2 places in 5.
+RECENT_SEARCHES = 5  # Older searches still shape the order, but do not mark jobs as related.
+STRONG_SHARE = .5  # A search result this close to the best one counts as what was meant.
+RELEVANCE_PAIRS = 30  # Reranker budget shared by those searches: about the cost of one search.
 
 
 class StrictModel(BaseModel):
@@ -126,6 +131,7 @@ class RecommendRequest(Catalog):
     peers: list[PeerEvent] = Field(default_factory=list, max_length=10000)
     exclude_ids: list[int] = Field(default_factory=list, max_length=MAX_JOBS)
     profile_text: str | None = Field(default=None, max_length=500)
+    profile_categories: list[str] = Field(default_factory=list, max_length=30)
 
 
 class Post(StrictModel):
@@ -161,13 +167,95 @@ class CategoryClassifier:
         self.lock = RLock()
 
 
-def recommendation(snapshot, request):
+class CachedScorer:
+    """Remember reranker scores, so a feed reuses what the person's own searches
+    already computed. Callers hold the model lock."""
+    def __init__(self, scorer, size=20000):
+        self.scorer = scorer
+        self.device = scorer.device
+        self.size = size
+        self.cache = OrderedDict()
+
+    def score(self, query, jobs):
+        keys = [(query, job_text(j)) for j in jobs]
+        known = {k: self.cache[k] for k in keys if k in self.cache}
+        missing = {k: j for k, j in zip(keys, jobs) if k not in known}
+        if missing:
+            fresh = self.scorer.score(query, list(missing.values()))
+            if len(fresh) != len(missing):
+                raise RuntimeError('Unexpected number of reranker scores')
+            known.update(zip(missing, fresh))
+        for k in keys:
+            self.cache[k] = known[k]
+            self.cache.move_to_end(k)
+        while len(self.cache) > self.size:
+            self.cache.popitem(last=False)
+        return [known[k] for k in keys]
+
+
+def average(vectors, weights):
+    if not weights or sum(weights) <= 1e-8:
+        return None
+    v = np.average(np.asarray(vectors), axis=0, weights=weights)
+    norm = np.linalg.norm(v)
+    return v/norm if norm > 1e-8 else None
+
+
+def searched_jobs(snapshot, scorer, searches, geo):
+    """IDs of the search page's own results for these searches, without weak extras.
+
+    A result far below the best one stays only if a strong result shares its category.
+    """
+    found = set()
+    if not searches:
+        return found
+    searcher = RerankedSearch(snapshot, scorer, RELEVANCE_PAIRS//len(searches))
+    for text in searches:
+        queries = query_variants(text)
+        if queries[0]:
+            ranked = ranked_candidates(searcher, queries, **geo)
+            results = select(searcher, ranked, queries[0], .01, len(ranked), MIN_SHARE_OF_BEST)
+            strong = [j for j in results if j['reranker_score'] >= STRONG_SHARE*results[0]['reranker_score']]
+            fields = {j['category'] for j in strong if j['category']}
+            found.update(j['id'] for j in strong)
+            found.update(j['id'] for j in results if j['category'] in fields)
+    return found
+
+
+def feed_order(scores, skills, activity, activity_weight):
+    """Order scored jobs as (index, related) pairs.
+
+    Jobs related to profile skills and jobs related to activity form two lists.
+    They share the top places in proportion to their weights, so neither can
+    push the other far down. Everything else follows, marked as unrelated.
+    """
+    def ranked(values):
+        return sorted(values, key=lambda i: (-values[i], -scores[i], i))
+    lanes = [[ranked(skills), PROFILE_WEIGHT, 0], [ranked(activity), min(activity_weight, MAX_ACTIVITY_WEIGHT), 0]]
+    order, placed = [], set()
+    while True:
+        for lane in lanes:
+            lane[0] = [i for i in lane[0] if i not in placed]
+        waiting = [lane for lane in lanes if lane[0]]
+        if not waiting:
+            break
+        # Highest weight per place already used; a tie goes to the list with fewer places.
+        lane = max(waiting, key=lambda x: (x[1]/(x[2]+1), -x[2]))
+        i = lane[0][0]
+        lane[2] += 1
+        placed.add(i)
+        order.append((i, True))
+    return order + [(i, False) for i in ranked(scores) if i not in placed]
+
+
+def recommendation(snapshot, request, scorer):
     """Adapt V2/V3 to supplied history; preserve decay, affinity and CF support."""
     now = time.time()
     ids, distances = snapshot.eligible(**request.geo())
     if not len(ids):
         return []
     vectors, weights, categories, seen = [], [], Counter(), set()
+    searches, chosen_categories = [], set()
     target = {}
     for event in sorted(request.history, key=lambda e: -e.ts):
         query = normalize(event.query) if event.kind == 'search' and event.query else None
@@ -178,27 +266,29 @@ def recommendation(snapshot, request):
         weight = WEIGHTS[event.kind] * math.exp(-max(0, now-event.ts)/(30*86400))
         if query:
             vector = snapshot.encoder.query(query)
+            if len(searches) < RECENT_SEARCHES:
+                searches.append(event.query)
         elif event.job_id in snapshot.ids:
             i = snapshot.ids[event.job_id]
             vector = snapshot.vectors[i]
             category = snapshot.jobs[i].get('category')
             if category:
                 categories[category] += weight
+                if event.kind in STRONG:
+                    chosen_categories.add(category)
             if event.kind in STRONG and event.ts >= now-90*86400:
                 target[event.job_id] = max(target.get(event.job_id, 0), weight)
         else:
             continue
         vectors.append(vector)
         weights.append(weight)
+    activity_weight, activity_vector = sum(weights), average(vectors, weights)
+    skill_vector = None
     if request.profile_text and request.profile_text.strip():
-        vectors.append(snapshot.encoder.query(normalize(request.profile_text)))
-        weights.append(2.)  # New, explicit profile-skill signal; evaluate before tuning.
-    profile = None
-    if weights and sum(weights) > 1e-8:
-        v = np.average(np.asarray(vectors), axis=0, weights=weights)
-        norm = np.linalg.norm(v)
-        if norm > 1e-8:
-            profile = v/norm
+        skill_vector = snapshot.encoder.query(normalize(request.profile_text))
+        vectors.append(skill_vector)
+        weights.append(PROFILE_WEIGHT)
+    profile = average(vectors, weights)
     similarities = snapshot.vectors @ profile if profile is not None else None
     excluded = set(request.exclude_ids)
     total_category = sum(categories.values())
@@ -251,21 +341,42 @@ def recommendation(snapshot, request):
     base_scores = dict(scores)
     if has_cf:
         scores = {i: .95*s + .05*cf.get(snapshot.jobs[i]['id'], 0.) for i, s in scores.items()}
+    if similarities is not None:
+        jobs = snapshot.jobs
+        found = searched_jobs(snapshot, scorer, searches, request.geo())
+        skill_categories = set(request.profile_categories)
+        skills, activity = {}, {}
+        for i in scores:
+            job = jobs[i]
+            # Swap the blended similarity for the list's own, keeping the other parts.
+            if skill_vector is not None and job['category'] in skill_categories:
+                skills[i] = scores[i] + .85*float(snapshot.vectors[i] @ skill_vector - similarities[i])
+            if activity_vector is not None and (job['id'] in found or job['category'] in chosen_categories
+                                                or cf.get(job['id'], 0.) > 0):
+                activity[i] = scores[i] + .85*float(snapshot.vectors[i] @ activity_vector - similarities[i])
+        results = []
+        for i, related in feed_order(scores, skills, activity, activity_weight)[:request.top_k]:
+            job = snapshot.result(i, scores[i], distances[i], similarities[i])
+            job.update(content_score=float(base_scores[i]), related=related,
+                       collaborative_score=float(cf.get(job['id'], 0.)))
+            results.append(job)
+        return results
+    # Nothing is known about this person: newest and nearest jobs, varied by category.
     results, used = [], Counter()
     while scores and len(results) < request.top_k:
         def adjusted(i):
-            return scores[i] - (.05*used[snapshot.jobs[i]['category'] or 'Other'] if similarities is None and not has_cf else 0)
+            return scores[i] - .05*used[snapshot.jobs[i]['category'] or 'Other']
         i = min(scores, key=lambda n: (-adjusted(n), snapshot.jobs[n]['id']))
-        job = snapshot.result(i, scores.pop(i), distances[i], None if similarities is None else similarities[i])
+        job = snapshot.result(i, scores.pop(i), distances[i])
         job['content_score'] = float(base_scores[i])
-        job['collaborative_score'] = float(cf.get(job['id'], 0.))
+        job['collaborative_score'] = 0.
         used[job['category'] or 'Other'] += 1
         results.append(job)
     return results
 
 
 def compact(job):
-    return {k: job.get(k) for k in ('id', 'content_hash', 'ranking_score', 'semantic_similarity', 'bm25_score', 'reranker_score', 'distance_km', 'content_score', 'collaborative_score')}
+    return {k: job.get(k) for k in ('id', 'content_hash', 'ranking_score', 'semantic_similarity', 'bm25_score', 'reranker_score', 'distance_km', 'content_score', 'collaborative_score', 'related')}
 
 
 def create_app(encoder=None, scorer=None, token=None, whisper_factory=None, indic=None):
@@ -276,7 +387,7 @@ def create_app(encoder=None, scorer=None, token=None, whisper_factory=None, indi
             raise RuntimeError('Set MARKETPLACE_AI_TOKEN (at least 32 characters)')
         app.state.token = configured_token
         app.state.encoder = encoder if encoder is not None else E5Encoder(MODEL_NAME)
-        app.state.scorer = scorer if scorer is not None else RelevanceModel(4)
+        app.state.scorer = CachedScorer(scorer if scorer is not None else RelevanceModel(4))
         app.state.classifier = CategoryClassifier(app.state.encoder)
         app.state.model_lock = RLock()
         app.state.voice_lock = RLock()
@@ -327,7 +438,7 @@ def create_app(encoder=None, scorer=None, token=None, whisper_factory=None, indi
     def recommend(body: RecommendRequest, r: Request):
         with r.app.state.model_lock:
             snapshot = Snapshot(body.documents, r.app.state.encoder)
-            hits = recommendation(snapshot, body)
+            hits = recommendation(snapshot, body, r.app.state.scorer)
         return {'hits': [compact(j) for j in hits]}
 
     @app.post('/classify', dependencies=[Depends(authenticate)])

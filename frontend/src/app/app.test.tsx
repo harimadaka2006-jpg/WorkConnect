@@ -102,6 +102,34 @@ describe('session restore after reload', () => {
     expect(await within(recs).findByRole('link', { name: 'Paddy harvesting worker' })).toBeInTheDocument()
   })
 
+  it('puts jobs unrelated to the person under their own heading', async () => {
+    const other = { ...job, id: 12, title: 'House cleaning maid' }
+    backend(call =>
+      call.url === '/ai/recommendations'
+        ? { status: 200, data: { items: [{ job, ranking_score: 0.9, related: true }, { job: other, ranking_score: 0.7, related: false }], count: 2, indexed_candidates: 2, unindexed_candidates: 0 } }
+        : undefined,
+    )
+    window.sessionStorage.setItem('wc.session.refresh', 'refresh-1')
+    renderApp('/')
+    const others = await screen.findByRole('region', { name: 'Other jobs' })
+    expect(within(others).getByRole('link', { name: 'House cleaning maid' })).toBeInTheDocument()
+    const recs = screen.getByRole('region', { name: /Recommended for you/ })
+    expect(within(recs).getByRole('link', { name: 'Paddy harvesting worker' })).toBeInTheDocument()
+    expect(within(recs).queryByRole('link', { name: 'House cleaning maid' })).toBeNull()
+  })
+
+  it('says so when no job matches the person', async () => {
+    backend(call =>
+      call.url === '/ai/recommendations'
+        ? { status: 200, data: { items: [{ job, ranking_score: 0.7, related: false }], count: 1, indexed_candidates: 1, unindexed_candidates: 0 } }
+        : undefined,
+    )
+    window.sessionStorage.setItem('wc.session.refresh', 'refresh-1')
+    renderApp('/')
+    expect(await screen.findByText('No open jobs match your skills or searches right now.')).toBeInTheDocument()
+    expect(screen.getByRole('region', { name: 'Other jobs' })).toBeInTheDocument()
+  })
+
   it('offers a retry when the backend is down', async () => {
     backend(call => (call.url === '/auth/refresh' ? 'network' : undefined))
     window.sessionStorage.setItem('wc.session.refresh', 'refresh-1')

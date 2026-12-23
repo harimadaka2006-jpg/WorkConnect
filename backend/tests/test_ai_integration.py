@@ -11,6 +11,8 @@ from app.repositories import UserRepository, JobRepository, InteractionRepositor
 from app.repositories.job_embedding_repository import JobEmbeddingRepository
 from app.schemas import JobCreateRequest, JobModerationRequest, JobPublishRequest, JobStatusUpdateRequest, ApplicationCreateRequest
 from app.services import JobService, ApplicationService, EngagementService
+from app.models.skill import Skill
+from app.models.user_skill import UserSkill
 from app.services.ai_service import AIService
 from app.schemas.ai import AISearchRequest, AIFilters
 from app.ai.client import AIError, Ranking, Hit, Classification, Screening, Flag, Transcript, pack_vector
@@ -188,3 +190,19 @@ def test_peer_data_minimal_and_live_bookmarks(db,world,fake):
     assert len({r['peer'] for r in rows})==2
     assert sum(r['job_id']==c.id for r in rows)==1
     assert all(set(r)=={'peer','job_id','kind','ts'} for r in rows)
+
+
+def test_recommendation_sends_skill_categories_and_returns_related(db,world,client,fake):
+    world['job'](); uid=world['worker']
+    skill=Skill(name=f'Skill {uuid4().hex}',category='Security'); db.add(skill); db.flush()
+    db.add(UserSkill(user_id=uid,skill_id=skill.id)); db.commit()
+    class MarksUnrelated(FakeAI):
+        def recommend(self,body):
+            self.body=body
+            return Ranking(hits=[Hit(id=d['id'],content_hash=d['content_hash'],ranking_score=.5,related=False) for d in body['documents']])
+    marks=MarksUnrelated()
+    app.dependency_overrides[get_ai_service]=lambda: AIService(db,marks)
+    r=client.post(BASE+'/ai/recommendations',headers=headers(uid),json={'city':world['city']})
+    assert r.status_code==200,r.text
+    assert marks.body['profile_categories']==['Security'] and marks.body['profile_text']==skill.name
+    assert [i['related'] for i in r.json()['items']]==[False]

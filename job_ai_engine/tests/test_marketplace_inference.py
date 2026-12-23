@@ -3,7 +3,7 @@ import time
 import numpy as np
 import pytest
 from fastapi.testclient import TestClient
-from job_ai_engine.api.inference_api import create_app
+from job_ai_engine.api.inference_api import CachedScorer, create_app, feed_order
 
 TOKEN = 'test-token-'+'x'*32
 HEADERS = {'X-AI-Token': TOKEN}
@@ -104,3 +104,116 @@ def test_regional_voice_routing(client):
     assert result.json()=={'transcript':'వరి కోత','language':'te','speech_model':'indic-conformer-rnnt'}
     assert client.post('/transcribe?language=hi',content=b'x').json()['language']=='hi'
     assert client.post('/transcribe',content=b'').status_code==400
+
+
+FIELDS = {'Security': 'guard', 'Transportation': 'driver', 'Agriculture': 'farm', 'Household Services': 'maid'}
+
+
+class FieldEncoder:
+    """One direction per field, all fairly close together, as real E5 vectors are."""
+    device = 'test'
+    def encode(self, texts, query=False):
+        result = np.full((len(texts),384),.1,dtype=np.float32)
+        for i,text in enumerate(texts):
+            for n,word in enumerate(FIELDS.values()):
+                result[i,n] += word in text.casefold()
+        return result/np.linalg.norm(result,axis=1,keepdims=True)
+    def query(self, text):
+        return self.encode([text],True)[0]
+
+
+class WordScorer:
+    device = 'test'
+    def __init__(self): self.pairs = 0
+    def score(self, query, jobs):
+        self.pairs += len(jobs)
+        # 'maid' jobs are weak extras for every query.
+        return [.9 if any(w in query and w in j['title'] for w in FIELDS.values()) else .1 if 'maid' in j['title']
+                else .0001 for j in jobs]
+
+
+@pytest.fixture
+def feed():
+    scorer = WordScorer()
+    encoder = FieldEncoder()
+    titles = [('Transportation',f'driver job {n}') for n in range(6)] + [('Security',f'guard job {n}') for n in range(3)] \
+        + [('Agriculture','farm job'),('Household Services','maid job')]
+    documents = [dict(id=i,title=t,description='Work',category=c,wage=600.,wage_type='daily',created_at=time.time(),
+                      content_hash=f'{i:064x}',vector=encoder.encode([t])[0].tolist()) for i,(c,t) in enumerate(titles,1)]
+    with TestClient(create_app(encoder=encoder,scorer=scorer,token=TOKEN)) as c:
+        c.headers.update(HEADERS)
+        def run(**body):
+            hits = c.post('/recommend',json=dict(documents=documents,top_k=9,**body)).json()['hits']
+            return [(titles[h['id']-1][0],h['related']) for h in hits]
+        run.scorer = scorer
+        yield run
+
+
+def searches(*queries, age_days=0):
+    return [dict(kind='search',query=q,ts=time.time()-age_days*86400) for q in queries]
+
+
+GUARD = dict(profile_text='guard services',profile_categories=['Security'])
+
+
+def test_searches_do_not_bury_profile_skills(feed):
+    result = feed(history=searches('driver','car driver','truck driver goods'),**GUARD)
+    fields = [f for f,_ in result]
+    assert fields[:4]==['Transportation','Security','Transportation','Security']
+    assert all(related for _,related in result)
+
+
+def test_many_searches_still_leave_room_for_skills(feed):
+    result = feed(history=searches(*[f'driver {n}' for n in range(40)]),**GUARD)
+    assert 'Security' in [f for f,_ in result[:2]]
+
+
+def test_old_search_ranks_below_skills(feed):
+    result = feed(history=searches('driver',age_days=80),**GUARD)
+    assert [f for f,_ in result[:4]]==['Security']*3+['Transportation']
+
+
+def test_unrelated_jobs_come_last_and_are_marked(feed):
+    result = feed(history=searches('farm work'),**GUARD)
+    assert sorted(result[:4])==[('Agriculture',True)]+[('Security',True)]*3
+    assert len(result)==9 and all(not related for _,related in result[4:])
+
+
+def test_weak_search_results_are_not_recommended(feed):
+    assert ('Household Services',False) in feed(history=searches('farm work'),**GUARD)
+
+
+def test_clicked_field_counts_as_related(feed):
+    result = feed(history=[dict(kind='click',job_id=11,ts=time.time())],**GUARD)
+    assert ('Household Services',True) in result[:4]
+    # Only opening a page is too weak a signal.
+    result = feed(history=[dict(kind='view',job_id=11,ts=time.time())],**GUARD)
+    assert ('Household Services',True) not in result
+
+
+def test_unknown_person_has_no_related_marks(feed):
+    assert {related for _,related in feed()}=={None}
+    assert feed.scorer.pairs==0
+
+
+def test_feed_reuses_scores_and_limits_new_ones(feed):
+    history = searches(*[f'driver {n}' for n in range(12)])
+    feed(history=history)
+    assert 0<feed.scorer.pairs<=30
+    before = feed.scorer.pairs
+    feed(history=history)
+    assert feed.scorer.pairs==before
+
+
+def test_score_cache_is_bounded():
+    cached = CachedScorer(WordScorer(),size=2)
+    jobs = [dict(title=f'guard {n}',description='x') for n in range(4)]
+    assert cached.score('guard',jobs)==[.9]*4
+    assert len(cached.cache)==2
+
+
+def test_feed_order_uses_each_job_once():
+    scores = {0:.9,1:.8,2:.7,3:.6}
+    order = feed_order(scores,{0:1.,1:.5},{0:1.,2:.5},3.)
+    assert [i for i,_ in order]==[0,1,2,3]
+    assert [related for _,related in order]==[True,True,True,False]
