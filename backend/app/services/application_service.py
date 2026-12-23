@@ -24,9 +24,12 @@ from app.schemas.application import (
     ApplicationListResponse,
     EmployerApplicationResponse,
     EmployerApplicationListResponse,
+    ApplicationJobState,
     ApplicationStatus,
     RecruitmentSummaryResponse,
 )
+
+from app.schemas.job import JobPublicResponse
 
 from app.services.application_lifecycle import (
     ApplicationLifecycle,
@@ -260,6 +263,40 @@ class ApplicationService:
         return user.phone
 
     @staticmethod
+    def _job_state(job: Job) -> ApplicationJobState:
+
+        if JobLifecycle.is_terminal(job):
+            return job.status
+
+        if JobLifecycle.is_publicly_available(
+            job,
+            employer_is_active=job.employer.is_active,
+        ):
+            return "open"
+
+        if (
+            job.status == "open"
+            and JobLifecycle.is_expired(job)
+        ):
+            return "expired"
+
+        return "unavailable"
+
+    @staticmethod
+    def _applicant_job(
+        job: Job,
+    ) -> JobPublicResponse | None:
+
+        # Applicants keep seeing a job after it closes,
+        # but never content that moderation has not
+        # approved.
+
+        if job.moderation_status != "approved":
+            return None
+
+        return JobPublicResponse.model_validate(job)
+
+    @staticmethod
     def _base_fields(
         application: Application,
     ) -> dict:
@@ -283,6 +320,8 @@ class ApplicationService:
                 application,
                 application.job.employer,
             ),
+            job=cls._applicant_job(application.job),
+            job_state=cls._job_state(application.job),
         )
 
     @classmethod

@@ -14,8 +14,8 @@ const job = {
   published_at: '2026-12-10T08:00:00', expires_at: null, created_at: '2026-12-10T08:00:00', updated_at: '2026-12-10T08:00:00',
 }
 const myJob = { ...job, id: 21, employer_id: sampleUser.id, title: 'Mason helper', status: 'draft', moderation_status: 'approved', risk_score: null, risk_reason: null, moderation_reason: null, content_hash: 'a'.repeat(64) }
-const application = { id: 31, job_id: 21, applicant_id: 318, cover_message: 'I can start Monday.', status: 'pending', employer_note: null, reviewed_at: null, created_at: '2026-12-13T08:00:00', updated_at: '2026-12-13T08:00:00', employer_phone: null as string | null }
-const { employer_phone: _hidden, ...sharedFields } = application
+const application = { id: 31, job_id: 21, applicant_id: 318, cover_message: 'I can start Monday.', status: 'pending', employer_note: null, reviewed_at: null, created_at: '2026-12-13T08:00:00', updated_at: '2026-12-13T08:00:00', employer_phone: null as string | null, job: { ...job, id: 21, title: 'Mason helper' } as typeof job | null, job_state: 'open' }
+const { employer_phone: _phone, job: _job, job_state: _state, ...sharedFields } = application
 const applicant = { ...sharedFields, applicant_name: 'Lakshmi Devi', applicant_phone: null as string | null }
 const profile = { id: 1, user_id: 7, bio: null, location: null, city: null, state: null, country: 'India', latitude: null, longitude: null, preferred_language: 'en', experience_years: '0.00', is_available_for_work: true, profile_image_url: null, created_at: '2026-12-01T10:00:00', updated_at: '2026-12-01T10:00:00' }
 const page = <T,>(items: T[]) => ({ items, total: items.length, page: 1, page_size: 20 })
@@ -209,6 +209,41 @@ describe('phone numbers after hiring', () => {
     expect(screen.getAllByTestId('shared-phone')).toHaveLength(2)
     expect(screen.getByText(/It will appear here when the employer adds it/)).toBeInTheDocument()
     expect(screen.getAllByLabelText('Your phone number')).toHaveLength(1)
+  })
+})
+
+describe('jobs a worker applied for', () => {
+  const mine = (items: unknown[]) => (call: Call) => (call.url === '/applications/me' ? { status: 200, data: page(items) } : undefined)
+  const hired = { ...application, id: 1, status: 'accepted', job_state: 'filled', employer_phone: '+919800000002' }
+
+  it('keeps title, pay and place in My Work once the job is filled', async () => {
+    const calls = backend(mine([hired, { ...application, id: 2, job_id: 22, job: null, job_state: 'unavailable' }]))
+    renderApp('/my-work')
+    expect(await screen.findByRole('link', { name: 'Mason helper' })).toHaveAttribute('href', '/jobs/21')
+    expect(screen.getByText(/650/)).toBeInTheDocument()
+    expect(screen.getByText(/Guntur/)).toBeInTheDocument()
+    expect(screen.getByText('All places filled')).toBeInTheDocument()
+    expect(screen.getByText('Job #22')).toBeInTheDocument()
+    expect(screen.getByText('Not available right now')).toBeInTheDocument()
+    expect(calls.some(c => c.url.startsWith('/jobs/'))).toBe(false)
+  })
+
+  it('opens the details of a filled job for the worker who applied', async () => {
+    backend(mine([hired]))
+    renderApp('/jobs/21')
+    expect(await screen.findByRole('heading', { name: 'Mason helper' })).toBeInTheDocument()
+    expect(screen.getByText('Harvest rice.')).toBeInTheDocument()
+    expect(screen.getByText('All places filled')).toBeInTheDocument()
+    expect(await screen.findByRole('link', { name: '+919800000002' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^saved?( job)?$/i })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Apply now' })).not.toBeInTheDocument()
+  })
+
+  it('says a filled job is unavailable to anyone who did not apply', async () => {
+    backend(mine([]))
+    renderApp('/jobs/21')
+    expect(await screen.findByText('This job is no longer available.')).toBeInTheDocument()
+    expect(screen.queryByText('Mason helper')).not.toBeInTheDocument()
   })
 })
 

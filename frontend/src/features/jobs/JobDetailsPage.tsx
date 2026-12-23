@@ -13,6 +13,8 @@ import { experienceYears, formatDate } from '../../lib/format'
 import { toApiError } from '../../services/api/errors'
 import { SaveButton } from './JobActions'
 import { ApplyPanel } from '../applications/ApplyPanel'
+import { useMyApplicationForJob } from '../applications/queries'
+import { useSession } from '../auth/SessionProvider'
 import { useTrack, type InteractionSource } from '../engagement/queries'
 
 const LANGUAGE_NAMES: Record<string, string> = { en: 'English', te: 'తెలుగు', hi: 'हिन्दी' }
@@ -45,7 +47,13 @@ export function JobDetailsPage() {
   const id = Number(jobId)
   const job = useJob(id)
   const lang = i18n.resolvedLanguage ?? 'en'
-  useViewSignal(id, job.data?.employer_id)
+  // A job that left the public listing stays readable for people who applied to it.
+  const { status: session } = useSession()
+  const notPublic = job.isError && toApiError(job.error).kind === 'not_found'
+  const lookUpMine = notPublic && session !== 'anonymous'
+  const mine = useMyApplicationForJob(id, notPublic)
+  const applied = notPublic ? mine.data : null
+  useViewSignal(id, notPublic ? undefined : job.data?.employer_id)
 
   const back = (
     <Button variant="ghost" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/search'))}>
@@ -54,7 +62,7 @@ export function JobDetailsPage() {
     </Button>
   )
 
-  if (!Number.isInteger(id) || id <= 0 || (job.isError && toApiError(job.error).kind === 'not_found')) {
+  if (!Number.isInteger(id) || id <= 0 || (notPublic && !applied?.job && !(lookUpMine && (mine.isPending || mine.isError)))) {
     return (
       <div className="space-y-4">
         {back}
@@ -62,7 +70,7 @@ export function JobDetailsPage() {
       </div>
     )
   }
-  if (job.isPending) {
+  if (job.isPending || (lookUpMine && mine.isPending)) {
     return (
       <div className="space-y-4" aria-busy>
         {back}
@@ -71,17 +79,19 @@ export function JobDetailsPage() {
       </div>
     )
   }
-  if (job.isError) {
+  const failed = notPublic ? mine : job
+  if (failed.isError) {
     return (
       <div className="space-y-4">
         {back}
-        <Alert tone="danger" action={<Button size="sm" variant="secondary" onClick={() => void job.refetch()}>{t('auth.retry')}</Button>}>
-          {apiErrorMessage(job.error, t)}
+        <Alert tone="danger" action={<Button size="sm" variant="secondary" onClick={() => void failed.refetch()}>{t('auth.retry')}</Button>}>
+          {apiErrorMessage(failed.error, t)}
         </Alert>
       </div>
     )
   }
-  const data = job.data
+  const data = applied?.job ?? job.data
+  if (!data) return null
   const years = experienceYears(data.experience_required)
   const posted = formatDate(data.published_at ?? data.created_at, lang)
   const expires = formatDate(data.expires_at, lang)
@@ -98,8 +108,9 @@ export function JobDetailsPage() {
           )}
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-2xl font-bold">{data.title}</h1>
-            <SaveButton jobId={data.id} employerId={data.employer_id} exact />
+            {!applied && <SaveButton jobId={data.id} employerId={data.employer_id} exact />}
           </div>
+          {applied && applied.job_state !== 'open' && <p className="font-medium">{t(`myWork.jobState.${applied.job_state}`)}</p>}
           <JobWage job={data} />
         </header>
         <ul className="grid gap-2 text-sm sm:grid-cols-2">
@@ -120,8 +131,8 @@ export function JobDetailsPage() {
         )}
         <p className="text-sm text-ink-muted">
           {posted && t('job.posted', { date: posted })}
-          {posted && expires && ' · '}
-          {expires && t('job.expires', { date: expires })}
+          {posted && expires && !applied && ' · '}
+          {expires && !applied && t('job.expires', { date: expires })}
         </p>
         <ApplyPanel job={data} />
       </Card>

@@ -58,6 +58,8 @@ export interface ApplicationResponse {
   created_at: string
   updated_at: string
   employer_phone: string | null
+  job: JobPublicResponse | null
+  job_state: "open" | "filled" | "closed" | "cancelled" | "expired" | "unavailable"
 }
 
 export interface EmployerApplicationListResponse {

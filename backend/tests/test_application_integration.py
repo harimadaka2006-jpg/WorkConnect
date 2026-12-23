@@ -614,7 +614,8 @@ def test_applicant_name_visible_to_job_owner_only(
         # Contact and account details stay private.
 
         assert set(item) == (
-            set(created.json()) - {"employer_phone"}
+            set(created.json())
+            - {"employer_phone", "job", "job_state"}
             | {"applicant_name", "applicant_phone"}
         )
 
@@ -1196,6 +1197,187 @@ def test_closed_job_review_rules(
         application["id"],
         "rejected",
     ).status_code == 200
+
+
+# ========================================
+# Applicants keep seeing the job they applied for
+# ========================================
+
+PRIVATE_JOB_FIELDS = {
+    "moderation_status",
+    "moderation_reason",
+    "risk_score",
+    "risk_reason",
+    "content_hash",
+}
+
+
+def my_applications(client, user):
+
+    response = client.get(
+        f"{BASE}/applications/me",
+        headers=user["headers"],
+    )
+
+    assert response.status_code == 200
+
+    items = response.json()["items"]
+
+    for item in items:
+
+        single = client.get(
+            f"{BASE}/applications/me/{item['id']}",
+            headers=user["headers"],
+        )
+
+        assert single.json() == item
+
+    return items
+
+
+def test_hired_and_rejected_workers_keep_filled_job(
+    client,
+    employer,
+    worker,
+    make_user,
+    make_job,
+):
+
+    job = make_job(capacity=1)
+
+    other, stranger = make_user(), make_user()
+
+    hired = apply(client, worker, job.id).json()
+
+    assert hired["job_state"] == "open"
+
+    assert hired["job"]["title"] == job.title
+
+    assert apply(client, other, job.id).status_code == 201
+
+    assert review(
+        client,
+        employer,
+        job.id,
+        hired["id"],
+        "accepted",
+    ).status_code == 200
+
+    for user, status in (
+        (worker, "accepted"),
+        (other, "rejected"),
+    ):
+
+        [item] = my_applications(client, user)
+
+        assert item["status"] == status
+
+        assert item["job_state"] == "filled"
+
+        assert item["job"]["title"] == job.title
+
+        assert item["job"]["location"] == "Amaravati"
+
+        assert Decimal(
+            item["job"]["wage_amount"]
+        ) == Decimal("600.00")
+
+        assert not PRIVATE_JOB_FIELDS & set(item["job"])
+
+    # The job itself is still not public.
+
+    assert my_applications(client, stranger) == []
+
+    for user in (worker, stranger):
+
+        assert client.get(
+            f"{BASE}/jobs/{job.id}",
+            headers=user["headers"],
+        ).status_code == 404
+
+
+@pytest.mark.parametrize(
+    "status",
+    ["closed", "cancelled"],
+)
+def test_applicant_keeps_job_ended_by_employer(
+    client,
+    employer,
+    worker,
+    job,
+    status,
+):
+
+    apply(client, worker, job.id)
+
+    assert client.patch(
+        f"{BASE}/jobs/me/{job.id}/status",
+        headers=employer["headers"],
+        json={"status": status},
+    ).status_code == 200
+
+    [item] = my_applications(client, worker)
+
+    assert item["job_state"] == status
+
+    assert item["job"]["title"] == job.title
+
+
+def test_applicant_keeps_expired_job(
+    client,
+    db,
+    worker,
+    job,
+):
+
+    apply(client, worker, job.id)
+
+    JobRepository(db).get_by_id(job.id).expires_at = (
+        datetime.now(timezone.utc)
+        .replace(tzinfo=None, microsecond=0)
+        - timedelta(hours=1)
+    )
+
+    db.commit()
+
+    [item] = my_applications(client, worker)
+
+    assert item["job_state"] == "expired"
+
+    assert item["job"]["title"] == job.title
+
+
+def test_applicant_never_sees_unapproved_content(
+    client,
+    db,
+    employer,
+    worker,
+    job,
+):
+
+    apply(client, worker, job.id)
+
+    # Editing sends the job back to moderation.
+
+    assert client.patch(
+        f"{BASE}/jobs/me/{job.id}",
+        headers=employer["headers"],
+        json={"title": "Unreviewed new title"},
+    ).status_code == 200
+
+    stored = JobRepository(db).get_by_id(job.id)
+
+    for moderation in ("pending", "flagged", "rejected"):
+
+        stored.moderation_status = moderation
+
+        db.commit()
+
+        [item] = my_applications(client, worker)
+
+        assert item["job"] is None
+
+        assert item["job_state"] == "unavailable"
 
 
 # ========================================

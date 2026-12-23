@@ -321,7 +321,14 @@
     "noApplications": "No applications here yet",
     "findWork": "Find work",
     "jobNumber": "Job #{{id}}",
-    "jobNotPublic": "no longer listed"
+    "jobState": {
+      "open": "Open",
+      "filled": "All places filled",
+      "closed": "Closed by the employer",
+      "cancelled": "Cancelled by the employer",
+      "expired": "Closing date has passed",
+      "unavailable": "Not available right now"
+    }
   },
   "postings": {
     "status": {

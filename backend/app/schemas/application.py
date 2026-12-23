@@ -11,6 +11,8 @@ from pydantic import (
     field_validator,
 )
 
+from app.schemas.job import JobPublicResponse
+
 
 ApplicationStatus = Literal[
     "pending",
@@ -18,6 +20,20 @@ ApplicationStatus = Literal[
     "accepted",
     "rejected",
     "withdrawn",
+]
+
+
+# What the worker is told about the job they
+# applied for. "unavailable" covers jobs that are
+# being edited, reviewed or were taken down.
+
+ApplicationJobState = Literal[
+    "open",
+    "filled",
+    "closed",
+    "cancelled",
+    "expired",
+    "unavailable",
 ]
 
 
@@ -103,6 +119,14 @@ class ApplicationResponse(ApplicationBase):
     # only set once the application is accepted.
 
     employer_phone: str | None
+
+    # The job stays visible to its applicants after it
+    # leaves the public listing. It is null only while
+    # its content is not approved by moderation.
+
+    job: JobPublicResponse | None
+
+    job_state: ApplicationJobState
 
 
 class ApplicationListResponse(BaseModel):
