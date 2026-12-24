@@ -388,6 +388,76 @@
         ]
       }
     },
+    "/api/v1/profiles/me/photo": {
+      "get": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Get my profile photo",
+        "operationId": "get_my_photo_api_v1_profiles_me_photo_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/jpeg": {}
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Add or replace my profile photo",
+        "operationId": "set_my_photo_api_v1_profiles_me_photo_put",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Profiles"
+        ],
+        "summary": "Remove my profile photo",
+        "operationId": "remove_my_photo_api_v1_profiles_me_photo_delete",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProfileResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ]
+      }
+    },
     "/api/v1/profiles/me/skills": {
       "get": {
         "tags": [

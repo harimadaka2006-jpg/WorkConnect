@@ -38,6 +38,9 @@ class Settings(BaseSettings):
     CORS_ORIGINS: list[str] = ["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]
     TRUSTED_HOSTS: list[str] = ["localhost", "127.0.0.1", "testserver"]
 
+    # Profile photos are private files, kept outside the database and Git.
+    PROFILE_PHOTO_DIR: Path = BASE_DIR / "uploads" / "profile_photos"
+
     # Database configuration
 
     DB_HOST: str = "127.0.0.1"

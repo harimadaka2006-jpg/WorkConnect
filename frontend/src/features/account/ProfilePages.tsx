@@ -5,21 +5,13 @@ import { useSession } from '../auth/SessionProvider'
 import { useMySkills, useProfile } from './queries'
 import { CompletenessCard } from './CompletenessCard'
 import { ProfileForm } from './ProfileForm'
+import { PhotoEditor, ProfileAvatar } from './ProfilePhoto'
 import { SkillsEditor } from './SkillsEditor'
 import { Alert, Badge, Card, PageHeader, Skeleton } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { experienceYears } from '../../lib/format'
 import { jobPlace } from '../jobs/jobPlace'
-
-function initials(name: string) {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map(part => part[0]?.toUpperCase())
-    .join('')
-}
 
 function LinkRow({ to, icon: Icon, label }: { to: string; icon: typeof Bookmark; label: string }) {
   return (
@@ -50,9 +42,7 @@ export function ProfilePage() {
         </Link>
       </PageHeader>
       <Card className="flex items-center gap-4">
-        <span aria-hidden className="flex size-16 shrink-0 items-center justify-center rounded-full bg-brand text-xl font-bold text-on-brand">
-          {initials(user.full_name)}
-        </span>
+        <ProfileAvatar name={user.full_name} url={p?.profile_image_url ?? null} className="size-16 text-xl" />
         <div className="min-w-0 space-y-1">
           <p className="text-xl font-bold" data-testid="profile-name">{user.full_name}</p>
           {profile.isPending ? (
@@ -140,9 +130,14 @@ export function ProfileEditPage() {
         </Alert>
       )}
       {user && profile.data && (
-        <Card>
-          <ProfileForm user={user} profile={profile.data} />
-        </Card>
+        <>
+          <Card>
+            <PhotoEditor name={user.full_name} url={profile.data.profile_image_url} />
+          </Card>
+          <Card>
+            <ProfileForm user={user} profile={profile.data} />
+          </Card>
+        </>
       )}
     </div>
   )

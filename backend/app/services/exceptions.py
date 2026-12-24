@@ -55,6 +55,16 @@ class DuplicatePhoneError(ProfileServiceError):
     """The phone number belongs to another user."""
     pass
 
+
+class ProfilePhotoNotFoundError(ProfileServiceError):
+    """The user has no profile photo."""
+    pass
+
+
+class InvalidProfilePhotoError(ProfileServiceError):
+    """The uploaded file cannot be used as a profile photo."""
+    pass
+
 # ========================================
 # Skill service exceptions
 # ========================================

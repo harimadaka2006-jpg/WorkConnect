@@ -136,6 +136,11 @@ export const usersApi = {
 export const profilesApi = {
   get: (signal?: AbortSignal) => api.get<ProfileResponse>('/profiles/me', { signal }).then(r => r.data),
   update: (body: ProfileUpdateRequest) => api.patch<ProfileResponse>('/profiles/me', body).then(r => r.data),
+  photo: (signal?: AbortSignal) => api.get<Blob>('/profiles/me/photo', { responseType: 'blob', signal }).then(r => r.data),
+  /** Raw JPEG bytes in the body (not multipart). */
+  setPhoto: (photo: Blob) =>
+    api.put<ProfileResponse>('/profiles/me/photo', photo, { headers: { 'Content-Type': 'image/jpeg' } }).then(r => r.data),
+  removePhoto: () => api.delete<ProfileResponse>('/profiles/me/photo').then(r => r.data),
   completeness: (signal?: AbortSignal) =>
     api.get<ProfileCompletenessResponse>('/profiles/me/completeness', { signal }).then(r => r.data),
   skills: (signal?: AbortSignal) => api.get<UserSkillResponse[]>('/profiles/me/skills', { signal }).then(r => r.data),

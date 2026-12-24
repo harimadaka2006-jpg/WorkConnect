@@ -22,6 +22,8 @@ from app.services.exceptions import (
     ProfileInactiveAccountError,
     ProfileNotFoundError,
     DuplicatePhoneError,
+    ProfilePhotoNotFoundError,
+    InvalidProfilePhotoError,
 
     SkillServiceError,
     SkillNotFoundError,
@@ -396,10 +398,18 @@ async def profile_exception_handler(
         (
             ProfileUserNotFoundError,
             ProfileNotFoundError,
+            ProfilePhotoNotFoundError,
         ),
     ):
 
         status_code = 404
+
+    elif isinstance(
+        exc,
+        InvalidProfilePhotoError,
+    ):
+
+        status_code = 400
 
     elif isinstance(
         exc,
