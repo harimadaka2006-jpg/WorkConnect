@@ -42,6 +42,9 @@ job_ai_engine/models/
 *.ckpt
 *.bin
 
+# Profile photos added by users
+backend/uploads/
+
 # Audio recordings
 job_ai_engine/samples/
 *.m4a

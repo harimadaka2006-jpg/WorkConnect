@@ -25,6 +25,7 @@ from app.services.exceptions import (
     ProfileInactiveAccountError,
     ProfileNotFoundError,
     DuplicatePhoneError,
+    ProfilePhotoNotFoundError,
 )
 
 from app.repositories import UserSkillRepository
@@ -33,6 +34,13 @@ from app.schemas import ProfileCompletenessResponse
 
 from app.services.profile_completeness import (
     calculate_profile_completeness,
+)
+
+from app.services.profile_photo import (
+    check_photo,
+    delete_photo,
+    photo_path,
+    save_photo,
 )
 
 class ProfileService:
@@ -263,6 +271,19 @@ class ProfileService:
         request: ProfileUpdateRequest,
     ) -> ProfileResponse:
 
+        return self._save_profile(
+            user_id,
+            request.model_dump(
+                exclude_unset=True
+            ),
+        )
+
+    def _save_profile(
+        self,
+        user_id: int,
+        updates: dict,
+    ) -> ProfileResponse:
+
         try:
 
             # Always lock the user first.
@@ -279,9 +300,7 @@ class ProfileService:
                 for_update=True,
             )
 
-            updates = request.model_dump(
-                exclude_unset=True
-            )
+            old_photo = profile.profile_image_url
 
             updated_profile = (
                 self.profiles.update(
@@ -298,14 +317,75 @@ class ProfileService:
 
             self.db.commit()
 
-            return response
-
         except Exception:
 
             self.db.rollback()
 
             raise
 
+        # Only after the commit, so a failed save keeps the old photo.
+
+        if response.profile_image_url != old_photo:
+
+            delete_photo(old_photo)
+
+        return response
+
+    # ========================================
+    # Profile photo
+    # ========================================
+
+    def get_photo(
+        self,
+        user_id: int,
+    ) -> bytes:
+
+        profile = self.get_profile(user_id)
+
+        path = photo_path(
+            profile.profile_image_url
+        )
+
+        if path is None or not path.is_file():
+
+            raise ProfilePhotoNotFoundError(
+                "No profile photo"
+            )
+
+        return path.read_bytes()
+
+    def set_photo(
+        self,
+        user_id: int,
+        data: bytes,
+    ) -> ProfileResponse:
+
+        check_photo(data)
+
+        url = save_photo(data)
+
+        try:
+
+            return self._save_profile(
+                user_id,
+                {"profile_image_url": url},
+            )
+
+        except Exception:
+
+            delete_photo(url)
+
+            raise
+
+    def remove_photo(
+        self,
+        user_id: int,
+    ) -> ProfileResponse:
+
+        return self._save_profile(
+            user_id,
+            {"profile_image_url": None},
+        )
 
     # ========================================
     # Calculate user profile completeness

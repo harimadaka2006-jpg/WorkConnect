@@ -6,6 +6,8 @@ import { useSession } from '../auth/SessionProvider'
 export const accountKeys = {
   profile: ['account', 'profile'] as const,
   completeness: ['account', 'completeness'] as const,
+  // The address changes with every upload, so a loaded photo never goes stale.
+  photo: (url: string) => ['profile-photo', url] as const,
   skills: ['account', 'skills'] as const,
   catalogue: (search: string, category: string) => ['skills', 'catalogue', search, category] as const,
 }
@@ -26,6 +28,15 @@ export function useCompleteness() {
     queryKey: accountKeys.completeness,
     queryFn: ({ signal }) => profilesApi.completeness(signal),
     enabled: status === 'authenticated',
+  })
+}
+
+export function usePhoto(url: string | null) {
+  return useQuery({
+    queryKey: accountKeys.photo(url ?? ''),
+    queryFn: ({ signal }) => profilesApi.photo(signal),
+    enabled: !!url,
+    staleTime: Infinity,
   })
 }
 
@@ -66,6 +77,19 @@ export function useUpdateProfile() {
     onSuccess: profile => {
       queryClient.setQueryData(accountKeys.profile, profile)
       invalidate()
+    },
+  })
+}
+
+/** Save a new photo, or remove the current one with `null`. */
+export function useSavePhoto() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (photo: Blob | null) => (photo ? profilesApi.setPhoto(photo) : profilesApi.removePhoto()),
+    onSuccess: (profile, photo) => {
+      if (photo && profile.profile_image_url) queryClient.setQueryData(accountKeys.photo(profile.profile_image_url), photo)
+      queryClient.setQueryData(accountKeys.profile, profile)
+      void queryClient.invalidateQueries({ queryKey: accountKeys.completeness })
     },
   })
 }

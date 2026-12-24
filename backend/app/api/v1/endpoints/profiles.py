@@ -2,9 +2,11 @@
 from fastapi import (
     APIRouter,
     Depends,
+    Request,
     Response,
     status,
 )
+from fastapi.concurrency import run_in_threadpool
 
 from app.api.dependencies import (
     CurrentUser,
@@ -88,6 +90,69 @@ def get_my_profile_completeness(
 ):
 
     return service.get_profile_completeness(
+        current_user.id
+    )
+
+
+# ========================================
+# Current user's photo (visible only to them)
+# ========================================
+
+@router.get(
+    "/me/photo",
+    response_class=Response,
+    responses={
+        200: {
+            "content": {"image/jpeg": {}},
+        },
+    },
+    summary="Get my profile photo",
+)
+def get_my_photo(
+    current_user: CurrentUser,
+    service: ProfileServiceDependency,
+):
+
+    return Response(
+        service.get_photo(current_user.id),
+        media_type="image/jpeg",
+        headers={
+            "Cache-Control": "no-store"
+        },
+    )
+
+
+@router.put(
+    "/me/photo",
+    response_model=ProfileResponse,
+    summary="Add or replace my profile photo",
+)
+async def set_my_photo(
+    request: Request,
+    current_user: CurrentUser,
+    service: ProfileServiceDependency,
+):
+
+    # Raw JPEG bytes in the body, like voice search; no multipart dependency.
+
+    return await run_in_threadpool(
+        service.set_photo,
+        current_user.id,
+        await request.body(),
+    )
+
+
+@router.delete(
+    "/me/photo",
+    response_model=ProfileResponse,
+    summary="Remove my profile photo",
+)
+def remove_my_photo(
+    current_user: CurrentUser,
+    service: ProfileServiceDependency,
+):
+
+    return service.remove_photo(
         current_user.id
     )
 
