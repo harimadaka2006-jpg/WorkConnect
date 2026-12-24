@@ -10,8 +10,11 @@ import type {
   EmployerApplicationListResponse,
   EmployerApplicationResponse,
   AuthResponse,
+  ChangeEmailRequest,
   ClassificationResponse,
+  EmailVerificationStatus,
   EmployerJobListResponse,
+  ForgotPasswordResponse,
   Health,
   InteractionCreateRequest,
   InteractionListResponse,
@@ -27,11 +30,14 @@ import type {
   NotificationBulkReadResponse,
   NotificationListResponse,
   NotificationResponse,
+  PasswordResetCodeResponse,
+  PasswordResetListResponse,
   ProfileCompletenessResponse,
   ProfileResponse,
   ProfileUpdateRequest,
   RecruitmentSummaryResponse,
   RegisterRequest,
+  ResetPasswordRequest,
   SavedJobListResponse,
   SavedJobStateResponse,
   ScreeningResponse,
@@ -54,6 +60,17 @@ export const authApi = {
   logout: (refreshToken: string) =>
     api.post<MessageResponse>('/auth/logout', { refresh_token: refreshToken }).then(r => r.data),
   logoutAll: () => api.post<MessageResponse>('/auth/logout-all').then(r => r.data),
+  forgotPassword: (email: string) =>
+    api.post<ForgotPasswordResponse>('/auth/forgot-password', { email }).then(r => r.data),
+  resetPassword: (body: ResetPasswordRequest) =>
+    api.post<MessageResponse>('/auth/reset-password', body).then(r => r.data),
+  emailVerification: (signal?: AbortSignal) =>
+    api.get<EmailVerificationStatus>('/auth/email-verification', { signal }).then(r => r.data),
+  sendEmailCode: () => api.post<EmailVerificationStatus>('/auth/email-verification/send').then(r => r.data),
+  confirmEmail: (code: string) =>
+    api.post<EmailVerificationStatus>('/auth/email-verification/confirm', { code }).then(r => r.data),
+  changeUnverifiedEmail: (body: ChangeEmailRequest) =>
+    api.post<EmailVerificationStatus>('/auth/email-verification/change-email', body).then(r => r.data),
   me: (signal?: AbortSignal) => api.get<UserResponse>('/auth/me', { signal }).then(r => r.data),
 }
 
@@ -218,6 +235,10 @@ export const adminApi = {
   moderate: (jobId: number, body: JobModerationRequest) =>
     api.patch<JobResponse>(`/admin/jobs/${jobId}/moderation`, body).then(r => r.data),
   screen: (jobId: number) => api.post<ScreeningResponse>(`/admin/jobs/${jobId}/screen`).then(r => r.data),
+  passwordResets: (signal?: AbortSignal) =>
+    api.get<PasswordResetListResponse>('/admin/password-resets', { signal }).then(r => r.data),
+  issueResetCode: (userId: number) =>
+    api.post<PasswordResetCodeResponse>(`/admin/password-resets/${userId}/code`).then(r => r.data),
   createSkill: (body: SkillCreateRequest) => api.post<SkillResponse>('/admin/skills', body).then(r => r.data),
   updateSkill: (skillId: number, body: SkillUpdateRequest) =>
     api.patch<SkillResponse>(`/admin/skills/${skillId}`, body).then(r => r.data),

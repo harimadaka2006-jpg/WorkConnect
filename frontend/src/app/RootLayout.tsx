@@ -14,11 +14,12 @@ export function Root() {
 export function LoginNotice() {
   const { t } = useTranslation()
   const notice = (useLocation().state as { notice?: string } | null)?.notice
-  return notice === 'signedOutLocally' ? (
+  if (notice !== 'signedOutLocally' && notice !== 'passwordChanged') return null
+  return (
     <div className="mx-auto mb-4 max-w-md">
-      <Alert tone="warning">{t('auth.signedOutLocally')}</Alert>
+      <Alert tone={notice === 'passwordChanged' ? 'info' : 'warning'}>{t(`auth.${notice}`)}</Alert>
     </div>
-  ) : null
+  )
 }
 
 export function RouteFallback() {

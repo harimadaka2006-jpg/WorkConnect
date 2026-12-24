@@ -7,7 +7,7 @@ from app.core.config import settings
 from app.database.base import Base
 from app.database.connection import engine
 
-# Register all 12 database models
+# Register all 14 database models
 import app.models
 
 

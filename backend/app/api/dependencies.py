@@ -4,6 +4,8 @@ from typing import Annotated
 from fastapi import Depends, HTTPException, status,Path, Response
 
 from app.services import JobService
+from app.services.email_verification_service import EmailVerificationService
+from app.services.password_reset_service import PasswordResetService
 
 
 from app.services import (
@@ -68,6 +70,40 @@ def get_auth_service(
 AuthServiceDependency = Annotated[
     AuthService,
     Depends(get_auth_service),
+]
+
+
+# ----------------------------------------
+# Password reset service dependency
+# ----------------------------------------
+
+def get_password_reset_service(
+    db: DatabaseSession,
+) -> PasswordResetService:
+
+    return PasswordResetService(db)
+
+
+PasswordResetServiceDependency = Annotated[
+    PasswordResetService,
+    Depends(get_password_reset_service),
+]
+
+
+# ----------------------------------------
+# Email verification service dependency
+# ----------------------------------------
+
+def get_email_verification_service(
+    db: DatabaseSession,
+) -> EmailVerificationService:
+
+    return EmailVerificationService(db)
+
+
+EmailVerificationServiceDependency = Annotated[
+    EmailVerificationService,
+    Depends(get_email_verification_service),
 ]
 
 

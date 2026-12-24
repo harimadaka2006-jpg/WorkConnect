@@ -18,6 +18,8 @@ EXPECTED_TABLES = {
     "interactions",
     "notifications",
     "refresh_tokens",
+    "email_verifications",
+    "password_resets",
     "job_embeddings",
     "indexing_tasks",
 }

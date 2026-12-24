@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import re
 
+from datetime import datetime
+
 from typing import Literal
 
 from pydantic import (
@@ -203,3 +205,118 @@ class AuthResponse(TokenResponse):
 class MessageResponse(BaseModel):
 
     message: str
+
+
+# ----------------------------------------
+# Password reset
+# ----------------------------------------
+
+class ForgotPasswordRequest(AuthRequest):
+
+    email: EmailStr = Field(
+        max_length=255,
+    )
+
+    @field_validator("email", mode="before")
+    @classmethod
+    def normalize_email(cls, value):
+
+        if isinstance(value, str):
+            return value.strip().lower()
+
+        return value
+
+
+class ForgotPasswordResponse(BaseModel):
+
+    # How a code reaches people on this site. It is the same for every
+    # address, so it does not reveal whether an account exists.
+    delivery: Literal["email", "admin"]
+
+
+class CodeRequest(AuthRequest):
+
+    code: SecretStr = Field(
+        max_length=32,
+    )
+
+    @field_validator("code", mode="before")
+    @classmethod
+    def normalize_code(cls, value):
+
+        # Codes are shown in two groups, so accept spaces and hyphens.
+        if isinstance(value, str):
+            return re.sub(r"[\s-]+", "", value)
+
+        return value
+
+
+class ResetPasswordRequest(CodeRequest, ForgotPasswordRequest):
+
+    new_password: SecretStr
+
+    @field_validator("new_password")
+    @classmethod
+    def validate_new_password(
+        cls,
+        value: SecretStr,
+    ) -> SecretStr:
+
+        validate_password(
+            value.get_secret_value()
+        )
+
+        return value
+
+
+class PasswordResetItem(BaseModel):
+
+    user_id: int
+
+    full_name: str
+
+    email: str
+
+    phone: str | None
+
+    requested_at: datetime
+
+    code_expires_at: datetime | None
+
+
+class PasswordResetListResponse(BaseModel):
+
+    items: list[PasswordResetItem]
+
+
+class PasswordResetCodeResponse(BaseModel):
+
+    code: str
+
+    expires_at: datetime
+
+
+# ----------------------------------------
+# Email verification
+# ----------------------------------------
+
+class ConfirmEmailRequest(CodeRequest):
+
+    pass
+
+
+class ChangeEmailRequest(LoginRequest):
+    """The corrected address and the account's current password."""
+
+
+class EmailVerificationStatus(BaseModel):
+
+    email: str
+
+    verified: bool
+
+    # The account cannot apply or post jobs until the email is confirmed.
+    required: bool
+
+    # The site can send email.
+    available: bool

@@ -38,6 +38,7 @@ export const routes: RouteObject[] = [
             element: <RedirectIfAuthenticated />,
             children: [
               { path: 'login', lazy: lazyLogin },
+              { path: 'forgot-password', lazy: lazy(() => import('../features/auth/ForgotPasswordPage'), 'ForgotPasswordPage') },
               { path: 'register', lazy: lazy(() => import('../features/auth/AuthPages'), 'RegisterPage') },
             ],
           },
@@ -49,6 +50,7 @@ export const routes: RouteObject[] = [
               { path: 'profile/edit', lazy: lazy(account, 'ProfileEditPage') },
               { path: 'profile/skills', lazy: lazy(account, 'SkillsPage') },
               { path: 'settings', lazy: lazy(() => import('../features/account/SettingsPage'), 'SettingsPage') },
+              { path: 'verify-email', lazy: lazy(() => import('../features/account/EmailVerification'), 'VerifyEmailPage') },
               { path: 'voice', lazy: lazy(() => import('../features/voice/VoiceSearchPage'), 'VoiceSearchPage') },
               { path: 'saved', lazy: lazy(() => import('../features/engagement/SavedJobsPage'), 'SavedJobsPage') },
               { path: 'post', lazy: lazy(employer, 'PostJobPage') },

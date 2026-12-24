@@ -11,6 +11,7 @@ from app.models.interaction import Interaction
 
 from app.models.notification import Notification
 from app.models.refresh_token import RefreshToken
+from app.models.account_code import EmailVerification, PasswordReset
 from app.models.job_embedding import JobEmbedding
 from app.models.indexing_task import IndexingTask
 
@@ -26,6 +27,8 @@ __all__ = [
     "Interaction",
     "Notification",
     "RefreshToken",
+    "EmailVerification",
+    "PasswordReset",
     "JobEmbedding",
     "IndexingTask",
 ]

@@ -78,6 +78,8 @@ def main():
     if not password or password != getpass('Confirm test employer password: '): parser.error('Passwords do not match.')
     auth = api('/auth/register','POST',{'full_name':'Phase 31 Test Employer','email':state['account_email'],'password':password})
     token = auth['access_token']
+    # Its made-up email cannot receive a code, so an admin lets it post without one.
+    api(f'/admin/email-verifications/{auth["user"]["id"]}/waive','POST',token=admin_token)
     print('Registered dedicated test account.', flush=True)
     for i,(category,title,description,skills) in enumerate(CATALOG[args.start-1:args.start-1+args.count], start=args.start-1):
         city = ['Amaravati','Guntur','Vijayawada'][i%3]

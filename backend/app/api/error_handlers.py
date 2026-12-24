@@ -13,6 +13,11 @@ from app.services.exceptions import (
     InvalidRefreshTokenError,
     RefreshTokenReuseError,
     UserNotFoundError,
+    InvalidResetCodeError,
+    PasswordResetNotFoundError,
+    EmailNotVerifiedError,
+    EmailSendingOffError,
+    IncorrectPasswordError,
 )
 
 
@@ -122,6 +127,31 @@ async def auth_exception_handler(
 
         status_code = status.HTTP_404_NOT_FOUND
         message = "User not found"
+
+    elif isinstance(exc, InvalidResetCodeError):
+
+        status_code = status.HTTP_400_BAD_REQUEST
+        message = "The code is wrong or has expired"
+
+    elif isinstance(exc, PasswordResetNotFoundError):
+
+        status_code = status.HTTP_404_NOT_FOUND
+        message = "Password reset request not found"
+
+    elif isinstance(exc, EmailNotVerifiedError):
+
+        status_code = status.HTTP_403_FORBIDDEN
+        message = "Email not verified"
+
+    elif isinstance(exc, EmailSendingOffError):
+
+        status_code = status.HTTP_503_SERVICE_UNAVAILABLE
+        message = "Email sending is not set up"
+
+    elif isinstance(exc, IncorrectPasswordError):
+
+        status_code = status.HTTP_403_FORBIDDEN
+        message = "Incorrect password"
 
     else:
 

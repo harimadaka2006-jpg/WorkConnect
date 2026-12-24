@@ -124,6 +124,11 @@ e2e/integration/  Playwright specs for the real backend
   employer see each other's phone number; the backend sends `null` in every other
   status. Both are told before they apply or accept, and can add a missing
   number on the spot.
+- **Email codes.** New accounts confirm their email with an 8-digit code before
+  they can apply or post, but only while the backend can send email
+  (`python -m app.scripts.setup_email`). Accounts from before that are never
+  blocked. A forgotten password uses the same kind of code; an admin can also
+  hand one over from Admin > Forgotten passwords.
 - **Risk screening** is shown as a rule score out of 13 with the matched rules.
   It is never shown as a percentage or a fraud probability.
 - **Language.** Telugu and Hindi texts are loaded on demand. When signed in,

@@ -23,6 +23,7 @@ class Settings(BaseSettings):
     RATE_GENERAL: int = Field(default=120, ge=1, le=100000)
     RATE_LOGIN: int = Field(default=10, ge=1, le=100000)
     RATE_REGISTER: int = Field(default=5, ge=1, le=100000)
+    RATE_ACCOUNT_CODE: int = Field(default=5, ge=1, le=100000)
     RATE_REFRESH: int = Field(default=30, ge=1, le=100000)
     RATE_SEARCH: int = Field(default=30, ge=1, le=100000)
     RATE_VOICE: int = Field(default=5, ge=1, le=100000)
@@ -87,6 +88,12 @@ class Settings(BaseSettings):
         le=1024,
     )
 
+    # Outgoing email, off until both values are set (app.scripts.setup_email).
+    SMTP_HOST: str = "smtp.gmail.com"
+    SMTP_PORT: int = Field(default=587, ge=1, le=65535)
+    SMTP_USERNAME: str = ""
+    SMTP_PASSWORD: str = Field(default="", repr=False)
+
     # Environment configuration
 
     model_config = SettingsConfigDict(
@@ -115,6 +122,13 @@ class Settings(BaseSettings):
             if "testserver" in self.TRUSTED_HOSTS:
                 raise ValueError("Set production trusted hosts explicitly")
         return self
+
+    # Whether the site can send email
+
+    @property
+    def email_enabled(self) -> bool:
+
+        return bool(self.SMTP_USERNAME and self.SMTP_PASSWORD)
 
     # Database connection URL
 

@@ -1,29 +1,19 @@
 import { useState } from 'react'
-import { useForm, type FieldError } from 'react-hook-form'
+import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { Eye, EyeOff } from 'lucide-react'
 import { useSession } from './SessionProvider'
-import { loginSchema, registerSchema, PASSWORD_MAX, PASSWORD_MIN, type LoginValues, type RegisterValues } from './schemas'
+import { useFieldError } from './useFieldError'
+import { loginSchema, registerSchema, type LoginValues, type RegisterValues } from './schemas'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 import { Alert, Card } from '../../components/ui/Feedback'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { toApiError } from '../../services/api/errors'
 
-function useFieldError() {
-  const { t } = useTranslation()
-  return (error?: FieldError) => {
-    const message = error?.message
-    if (!message) return undefined
-    // Our zod messages are i18n keys; server messages are shown as sent.
-    if (!message.startsWith('validation.')) return message
-    return t(message, { count: message === 'validation.passwordMin' ? PASSWORD_MIN : PASSWORD_MAX })
-  }
-}
-
-function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
+export function PasswordToggle({ shown, onToggle }: { shown: boolean; onToggle: () => void }) {
   const { t } = useTranslation()
   return (
     <button
@@ -101,6 +91,11 @@ export function LoginPage() {
             {formState.isSubmitting ? t('auth.working') : t('auth.signIn')}
           </Button>
         </form>
+        <p className="text-sm">
+          <Link to="/forgot-password" className="font-semibold text-brand underline">
+            {t('auth.forgotPassword')}
+          </Link>
+        </p>
         <p className="text-sm text-ink-muted">
           {t('auth.needAccount')}{' '}
           <Link to="/register" state={location.state} className="font-semibold text-brand underline">
