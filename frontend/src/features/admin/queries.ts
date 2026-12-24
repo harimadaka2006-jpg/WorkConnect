@@ -6,6 +6,7 @@ export const adminKeys = {
   jobs: (moderation: ModerationStatus | '', page: number) => ['admin', 'jobs', moderation, page] as const,
   job: (jobId: number) => ['admin', 'job', jobId] as const,
   skills: (search: string, category: string, page: number) => ['admin', 'skills', search, category, page] as const,
+  resets: ['admin', 'password-resets'] as const,
   health: ['admin', 'ai-health'] as const,
 }
 
@@ -59,6 +60,20 @@ export function useSkillAdmin() {
   })
   const remove = useMutation({ mutationFn: (id: number) => adminApi.deleteSkill(id), onSuccess: refresh })
   return { create, update, remove }
+}
+
+export function usePasswordResets() {
+  return useQuery({ queryKey: adminKeys.resets, queryFn: ({ signal }) => adminApi.passwordResets(signal) })
+}
+
+export function useIssueResetCode() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (userId: number) => adminApi.issueResetCode(userId),
+    // The code is shown once and must not stay in the cache.
+    gcTime: 0,
+    onSettled: () => queryClient.invalidateQueries({ queryKey: adminKeys.resets }),
+  })
 }
 
 export function useAiHealth() {

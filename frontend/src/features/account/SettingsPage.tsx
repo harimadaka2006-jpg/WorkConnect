@@ -7,6 +7,7 @@ import { Alert, Card } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LanguageSelect, ThemeChooser } from '../../components/layout/Preferences'
+import { EmailStatus } from './EmailVerificationBanner'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 
 /** Preferences (language, theme) and sessions. */
@@ -44,6 +45,7 @@ export function SettingsPage() {
         <h2 className="text-lg font-bold">{t('profile.account')}</h2>
         <p className="font-semibold" data-testid="settings-name">{user?.full_name}</p>
         <p className="text-ink-muted">{user?.email}</p>
+        <EmailStatus />
         {user?.phone && <p className="text-ink-muted">{user.phone}</p>}
       </Card>
       <Card className="space-y-4">

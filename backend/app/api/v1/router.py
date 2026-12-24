@@ -36,6 +36,14 @@ api_router = APIRouter(prefix="/api/v1")
 # Authentication
 api_router.include_router(auth_router)
 
+# Administrator password resets
+from app.api.v1.endpoints.admin_password_resets import (
+    router as admin_password_resets_router,
+    email_verifications_router,
+)
+api_router.include_router(admin_password_resets_router)
+api_router.include_router(email_verifications_router)
+
 # User management
 api_router.include_router(users_router)
 

@@ -62,6 +62,22 @@ export interface ApplicationResponse {
   job_state: "open" | "filled" | "closed" | "cancelled" | "expired" | "unavailable"
 }
 
+export interface ChangeEmailRequest {
+  email: string
+  password: string
+}
+
+export interface ConfirmEmailRequest {
+  code: string
+}
+
+export interface EmailVerificationStatus {
+  email: string
+  verified: boolean
+  required: boolean
+  available: boolean
+}
+
 export interface EmployerApplicationListResponse {
   items: Array<EmployerApplicationResponse>
   total: number
@@ -117,6 +133,14 @@ export interface Flag {
   code: "upfront_payment" | "credential_request" | "income_claim" | "pressure_tactic" | "repeated_post"
   weight: number
   evidence: string
+}
+
+export interface ForgotPasswordRequest {
+  email: string
+}
+
+export interface ForgotPasswordResponse {
+  delivery: "email" | "admin"
 }
 
 export interface HTTPValidationError {
@@ -323,6 +347,24 @@ export interface NotificationResponse {
   created_at: string
 }
 
+export interface PasswordResetCodeResponse {
+  code: string
+  expires_at: string
+}
+
+export interface PasswordResetItem {
+  user_id: number
+  full_name: string
+  email: string
+  phone: string | null
+  requested_at: string
+  code_expires_at: string | null
+}
+
+export interface PasswordResetListResponse {
+  items: Array<PasswordResetItem>
+}
+
 export interface ProfileCompletenessResponse {
   completeness_percentage: number
   completed_fields: Array<string>
@@ -398,6 +440,12 @@ export interface RegisterRequest {
   email: string
   phone?: string | null
   password: string
+}
+
+export interface ResetPasswordRequest {
+  email: string
+  code: string
+  new_password: string
 }
 
 export interface SavedJobListResponse {

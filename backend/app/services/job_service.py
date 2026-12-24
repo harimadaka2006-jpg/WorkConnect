@@ -34,6 +34,7 @@ from app.services.job_content import (
 
 from app.services.job_lifecycle import JobLifecycle
 
+from app.services.email_verification_service import ensure_email_verified
 from app.services.exceptions import (
     JobNotFoundError,
     JobPermissionError,
@@ -231,10 +232,12 @@ class JobService:
 
         try:
 
-            self._require_active_employer(
+            employer = self._require_active_employer(
                 employer_id,
                 for_update=True,
             )
+
+            ensure_email_verified(self.db, employer)
 
             job = self.jobs.create(
                 employer_id=employer_id,

@@ -18,6 +18,7 @@ import {
 import { useSession } from '../../features/auth/SessionProvider'
 import { useUnreadCount } from '../../features/notifications/queries'
 import { LanguageSync } from '../../features/account/LanguageSync'
+import { EmailVerificationBanner } from '../../features/account/EmailVerificationBanner'
 import { cn } from '../../lib/cn'
 import { LanguageSelect, ThemeToggle } from './Preferences'
 
@@ -205,6 +206,7 @@ export function AppShell() {
       <div className="mx-auto flex max-w-7xl">
         <Sidebar />
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 px-4 pb-28 pt-5 outline-none lg:pb-10">
+          <EmailVerificationBanner />
           <Outlet />
         </main>
       </div>

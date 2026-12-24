@@ -21,6 +21,7 @@ from app.core.security import (
     utc_now,
 )
 
+from app.models.account_code import EmailVerification
 from app.models.user import User
 
 from app.repositories import (
@@ -203,6 +204,15 @@ class AuthService:
             )
 
             self.users.create_profile(user.id)
+
+            if settings.email_enabled:
+
+                self.db.add(
+                    EmailVerification(
+                        user_id=user.id,
+                        required=True,
+                    )
+                )
 
             tokens = self._issue_tokens(user.id)
 

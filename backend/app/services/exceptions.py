@@ -27,6 +27,26 @@ class UserNotFoundError(AuthServiceError):
     pass
 
 
+class InvalidResetCodeError(AuthServiceError):
+    pass
+
+
+class PasswordResetNotFoundError(AuthServiceError):
+    pass
+
+
+class EmailNotVerifiedError(AuthServiceError):
+    pass
+
+
+class EmailSendingOffError(AuthServiceError):
+    pass
+
+
+class IncorrectPasswordError(AuthServiceError):
+    pass
+
+
 # ========================================
 # Profile service exceptions
 # ========================================

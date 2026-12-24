@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Activity, RefreshCw, ShieldAlert, Tags } from 'lucide-react'
+import { Activity, KeyRound, RefreshCw, ShieldAlert, Tags } from 'lucide-react'
 import type { ModerationStatus } from '../../services/api/endpoints'
 import type { JobResponse, Screening } from '../../types/contracts'
 import { useAdminJob, useAdminJobs, useAiHealth, useModeration } from './queries'
 import { RULE_SCORE_MAX, storedScreening } from './risk'
 import { SkillsAdmin } from './SkillsAdmin'
+import { PasswordResets } from './PasswordResets'
 import { JobStatusBadge, ModerationBadge } from '../employer/badges'
 import { JobWage } from '../jobs/JobCard'
 import { jobPlace } from '../jobs/jobPlace'
@@ -230,7 +231,7 @@ function AiHealth() {
 
 export function AdminPage() {
   const { t } = useTranslation()
-  const [tab, setTab] = useState<'moderation' | 'skills' | 'health'>('moderation')
+  const [tab, setTab] = useState<'moderation' | 'resets' | 'skills' | 'health'>('moderation')
   return (
     <div className="space-y-4">
       <PageHeader title={t('nav.admin')} />
@@ -240,11 +241,13 @@ export function AdminPage() {
         onChange={setTab}
         options={[
           { id: 'moderation', label: <span className="inline-flex items-center gap-1"><ShieldAlert aria-hidden className="size-4" />{t('admin.moderation')}</span> },
+          { id: 'resets', label: <span className="inline-flex items-center gap-1"><KeyRound aria-hidden className="size-4" />{t('admin.resets')}</span> },
           { id: 'skills', label: <span className="inline-flex items-center gap-1"><Tags aria-hidden className="size-4" />{t('admin.skills')}</span> },
           { id: 'health', label: <span className="inline-flex items-center gap-1"><Activity aria-hidden className="size-4" />{t('admin.aiHealth')}</span> },
         ]}
       />
       {tab === 'moderation' && <Moderation />}
+      {tab === 'resets' && <PasswordResets />}
       {tab === 'skills' && <SkillsAdmin />}
       {tab === 'health' && <AiHealth />}
     </div>

@@ -77,6 +77,9 @@ class HTTPHardening:
         p = path.rstrip('/')
         c = self.config
         rates = {'/api/v1/auth/login': c.RATE_LOGIN, '/api/v1/auth/register': c.RATE_REGISTER,
+                 **{f'/api/v1/auth/{name}': c.RATE_ACCOUNT_CODE for name in (
+                     'forgot-password', 'reset-password', 'email-verification/send',
+                     'email-verification/confirm', 'email-verification/change-email')},
                  '/api/v1/auth/refresh': c.RATE_REFRESH, '/api/v1/ai/search': c.RATE_SEARCH,
                  '/api/v1/ai/voice-search': c.RATE_VOICE, '/api/v1/ai/recommendations': c.RATE_SEARCH,
                  '/api/v1/ai/classify': c.RATE_CLASSIFY}

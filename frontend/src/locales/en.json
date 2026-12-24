@@ -50,7 +50,35 @@
     "sessionExpired": "Your session ended. Please sign in again.",
     "signedOutLocally": "You are signed out on this device, but the server could not be reached to end the session.",
     "signInRequired": "Sign in to use this feature.",
-    "browseWithoutAccount": "Browse jobs without signing in"
+    "browseWithoutAccount": "Browse jobs without signing in",
+    "forgotPassword": "Forgot your password?",
+    "forgotTitle": "Set a new password",
+    "forgotIntro": "Enter the email of your account. You need a one-time code to set a new password.",
+    "getCode": "Get a code",
+    "haveCode": "I already have a code",
+    "codeEmailed": "If this email has an account, a code is on its way. Check your inbox and spam folder. It works for 30 minutes. If it does not arrive, ask the person who runs WorkConnect for a code.",
+    "codeFromAdmin": "Your request was sent. If this email has an account, the person who runs WorkConnect can give you a code. Enter it here when you have it.",
+    "code": "8-digit code",
+    "newPassword": "New password",
+    "savePassword": "Save new password",
+    "askAgain": "Ask for a new code",
+    "backToSignIn": "Back to sign in",
+    "passwordChanged": "Your password is changed. Sign in with the new one."
+  },
+  "verifyEmail": {
+    "title": "Confirm your email",
+    "banner": "Confirm your email to apply for jobs and post jobs.",
+    "open": "Confirm now",
+    "codeSentTo": "We email an 8-digit code to {{email}}. Check your inbox and spam folder. It works for 30 minutes.",
+    "confirm": "Confirm",
+    "send": "Send a new code",
+    "sent": "If no code arrives in a few minutes, check that the email is correct.",
+    "done": "Your email is confirmed.",
+    "notConfirmed": "Not confirmed",
+    "unavailable": "Email codes are not available right now.",
+    "wrongEmail": "Wrong email? Correct it",
+    "correctEmail": "Correct email",
+    "saveEmail": "Save and send a code"
   },
   "validation": {
     "required": "This field is required.",
@@ -67,7 +95,8 @@
     "wage": "Enter a pay amount greater than 0.",
     "workers": "Enter a whole number from 1 to 10000.",
     "locationLength": "Location must be 2 to 255 characters.",
-    "futureDate": "Choose a date after today."
+    "futureDate": "Choose a date after today.",
+    "code": "Enter the 8 digits of the code."
   },
   "errors": {
     "network": "Cannot reach the server. Check your connection and try again.",
@@ -86,7 +115,10 @@
     "unknown": "Something went wrong.",
     "reference": "Reference: {{id}}",
     "pageNotFound": "Page not found",
-    "goHome": "Go to home"
+    "goHome": "Go to home",
+    "emailNotVerified": "Confirm your email first. Use the button at the top of the page.",
+    "wrongCode": "The code is wrong or has expired. Check it, or ask for a new one.",
+    "wrongPassword": "That password is not correct."
   },
   "home": {
     "greeting": "Hello, {{name}}",
@@ -608,7 +640,17 @@
       "cudaAllocated": "GPU memory in use",
       "cudaReserved": "GPU memory reserved",
       "cudaPeak": "GPU memory peak"
-    }
+    },
+    "resets": "Forgotten passwords",
+    "resetsHelp": "Give a code only to the owner of the account. Call the number shown here yourself. Never send a code to someone who contacts you from another number or email.",
+    "resetsEmpty": "Nobody is waiting for a code.",
+    "resetAsked": "Asked on {{date}}",
+    "resetNoPhone": "No phone number on this account",
+    "resetActive": "Has a code",
+    "resetIssue": "Make a code",
+    "resetIssueAgain": "Make a new code",
+    "resetCodeFor": "Code for {{name}}",
+    "resetCodeHelp": "It works once, for 24 hours. It is shown only now, and any earlier code has stopped working."
   },
   "states": {
     "choose": "Choose a state",

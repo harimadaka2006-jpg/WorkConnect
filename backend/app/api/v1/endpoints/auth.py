@@ -1,6 +1,7 @@
 
 from fastapi import (
     APIRouter,
+    BackgroundTasks,
     Response,
     status,
 )
@@ -8,6 +9,8 @@ from fastapi import (
 from app.api.dependencies import (
     AuthServiceDependency,
     CurrentUser,
+    EmailVerificationServiceDependency,
+    PasswordResetServiceDependency,
 )
 
 from app.schemas import (
@@ -15,11 +18,20 @@ from app.schemas import (
     LoginRequest,
     RefreshTokenRequest,
     LogoutRequest,
+    ForgotPasswordRequest,
+    ForgotPasswordResponse,
+    ConfirmEmailRequest,
+    ChangeEmailRequest,
+    EmailVerificationStatus,
+    ResetPasswordRequest,
     AuthResponse,
     TokenResponse,
     UserResponse,
     MessageResponse,
 )
+
+from app.core.config import settings
+from app.services import email_sender
 
 
 router = APIRouter(
@@ -40,6 +52,27 @@ def prevent_token_caching(
     response.headers["Pragma"] = "no-cache"
 
 
+# ----------------------------------------
+# Email a verification code after the response
+# ----------------------------------------
+
+def send_verification_code(
+    background: BackgroundTasks,
+    service: EmailVerificationServiceDependency,
+    user_id: int,
+) -> None:
+
+    message = service.new_code(user_id)
+
+    if message is not None:
+
+        background.add_task(
+            email_sender.send_code,
+            "email_verification",
+            *message,
+        )
+
+
 # ========================================
 # POST /auth/register
 # ========================================
@@ -53,12 +86,24 @@ def prevent_token_caching(
 def register(
     request: RegisterRequest,
     response: Response,
+    background: BackgroundTasks,
     service: AuthServiceDependency,
+    verification: EmailVerificationServiceDependency,
 ) -> AuthResponse:
 
     prevent_token_caching(response)
 
-    return service.register(request)
+    result = service.register(request)
+
+    if settings.email_enabled:
+
+        send_verification_code(
+            background,
+            verification,
+            result.user.id,
+        )
+
+    return result
 
 
 # ========================================
@@ -99,6 +144,148 @@ def refresh(
     prevent_token_caching(response)
 
     return service.refresh(request)
+
+
+# ========================================
+# POST /auth/forgot-password
+# ========================================
+
+@router.post(
+    "/forgot-password",
+    response_model=ForgotPasswordResponse,
+    summary="Ask for a password reset",
+)
+def forgot_password(
+    request: ForgotPasswordRequest,
+    background: BackgroundTasks,
+    service: PasswordResetServiceDependency,
+) -> ForgotPasswordResponse:
+
+    message = service.request_reset(request)
+
+    if message is not None:
+
+        background.add_task(
+            email_sender.send_code,
+            "password_reset",
+            *message,
+        )
+
+    # Same answer whether or not the account exists.
+    return ForgotPasswordResponse(
+        delivery="email" if settings.email_enabled else "admin",
+    )
+
+
+# ========================================
+# POST /auth/reset-password
+# ========================================
+
+@router.post(
+    "/reset-password",
+    response_model=MessageResponse,
+    summary="Set a new password with a one-time code",
+)
+def reset_password(
+    request: ResetPasswordRequest,
+    service: PasswordResetServiceDependency,
+) -> MessageResponse:
+
+    return service.reset_password(request)
+
+
+# ========================================
+# GET /auth/email-verification
+# ========================================
+
+@router.get(
+    "/email-verification",
+    response_model=EmailVerificationStatus,
+    summary="Check whether the email is confirmed",
+)
+def get_email_verification(
+    current_user: CurrentUser,
+    service: EmailVerificationServiceDependency,
+) -> EmailVerificationStatus:
+
+    return service.status(current_user.id)
+
+
+# ========================================
+# POST /auth/email-verification/send
+# ========================================
+
+@router.post(
+    "/email-verification/send",
+    response_model=EmailVerificationStatus,
+    summary="Email a new verification code",
+)
+def send_email_verification(
+    current_user: CurrentUser,
+    background: BackgroundTasks,
+    service: EmailVerificationServiceDependency,
+) -> EmailVerificationStatus:
+
+    send_verification_code(
+        background,
+        service,
+        current_user.id,
+    )
+
+    return service.status(current_user.id)
+
+
+# ========================================
+# POST /auth/email-verification/confirm
+# ========================================
+
+@router.post(
+    "/email-verification/confirm",
+    response_model=EmailVerificationStatus,
+    summary="Confirm the email with a code",
+)
+def confirm_email(
+    request: ConfirmEmailRequest,
+    current_user: CurrentUser,
+    service: EmailVerificationServiceDependency,
+) -> EmailVerificationStatus:
+
+    return service.confirm(
+        current_user.id,
+        request,
+    )
+
+
+# ========================================
+# POST /auth/email-verification/change-email
+# ========================================
+
+@router.post(
+    "/email-verification/change-email",
+    response_model=EmailVerificationStatus,
+    summary="Correct an email that is not confirmed yet",
+)
+def change_unverified_email(
+    request: ChangeEmailRequest,
+    current_user: CurrentUser,
+    background: BackgroundTasks,
+    service: EmailVerificationServiceDependency,
+) -> EmailVerificationStatus:
+
+    result = service.change_email(
+        current_user.id,
+        request,
+    )
+
+    if settings.email_enabled:
+
+        send_verification_code(
+            background,
+            service,
+            current_user.id,
+        )
+
+    return result
 
 
 # ========================================

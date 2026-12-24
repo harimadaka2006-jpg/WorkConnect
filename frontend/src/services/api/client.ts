@@ -21,7 +21,7 @@ const REFRESH_KEY = 'wc.session.refresh'
 export const api = axios.create({ baseURL: API_BASE_URL, timeout: 60_000 })
 
 /** Endpoints that must never carry a bearer token or trigger a refresh retry. */
-const ANONYMOUS_AUTH = new Set(['/auth/login', '/auth/register', '/auth/refresh'])
+const ANONYMOUS_AUTH = new Set(['/auth/login', '/auth/register', '/auth/refresh', '/auth/forgot-password', '/auth/reset-password'])
 
 let accessToken: string | null = null
 let generation = 0

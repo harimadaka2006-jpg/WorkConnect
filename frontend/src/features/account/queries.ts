@@ -1,10 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { profilesApi, skillsApi, usersApi } from '../../services/api/endpoints'
+import { authApi, profilesApi, skillsApi, usersApi } from '../../services/api/endpoints'
 import type { ProfileUpdateRequest, UserUpdateRequest } from '../../types/contracts'
 import { useSession } from '../auth/SessionProvider'
 
 export const accountKeys = {
   profile: ['account', 'profile'] as const,
+  emailVerification: ['account', 'email-verification'] as const,
   completeness: ['account', 'completeness'] as const,
   // The address changes with every upload, so a loaded photo never goes stale.
   photo: (url: string) => ['profile-photo', url] as const,
@@ -19,6 +20,15 @@ export function useProfile() {
     queryFn: ({ signal }) => profilesApi.get(signal),
     enabled: status === 'authenticated',
     staleTime: 60_000,
+  })
+}
+
+export function useEmailVerification() {
+  const { status, user } = useSession()
+  return useQuery({
+    queryKey: accountKeys.emailVerification,
+    queryFn: ({ signal }) => authApi.emailVerification(signal),
+    enabled: status === 'authenticated' && user?.is_email_verified === false,
   })
 }
 

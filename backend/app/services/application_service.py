@@ -41,6 +41,7 @@ from app.services.job_content import (
     calculate_job_content_hash,
 )
 
+from app.services.email_verification_service import ensure_email_verified
 from app.services.exceptions import (
     ApplicationNotFoundError,
     ApplicationJobNotFoundError,
@@ -477,6 +478,8 @@ class ApplicationService:
             applicant = accounts[applicant_id]
 
             self._ensure_active(applicant)
+
+            ensure_email_verified(self.db, applicant)
 
             job = self._require_job(
                 job_id,
