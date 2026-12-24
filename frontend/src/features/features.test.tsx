@@ -173,6 +173,39 @@ describe('phone numbers after hiring', () => {
     expect(screen.getByText('Your number: +919800000007')).toBeInTheDocument()
   })
 
+  it('asks for a short saved number again and refuses another short one', async () => {
+    const calls = backend(call => {
+      if (call.url === '/users/me') return { status: 200, data: withPhone }
+      return undefined
+    }, { ...sampleUser, phone: '+91980000000' })
+    renderApp('/jobs/11')
+    await userEvent.click(await screen.findByRole('button', { name: 'Apply now' }))
+    expect(screen.getByText(/\+91980000000 is not a valid 10-digit/)).toBeInTheDocument()
+    const input = screen.getByLabelText('Your phone number')
+    await userEvent.type(input, '980000000')
+    await userEvent.click(screen.getByRole('button', { name: 'Save number' }))
+    expect(await screen.findByText('Enter a valid 10-digit Indian mobile number.')).toBeInTheDocument()
+    expect(calls.some(c => c.url === '/users/me')).toBe(false)
+    await userEvent.type(input, '7')
+    await userEvent.click(screen.getByRole('button', { name: 'Save number' }))
+    expect(await screen.findByText('Your number: +919800000007')).toBeInTheDocument()
+  })
+
+  it('lets someone with a short saved number edit the rest of the profile', async () => {
+    const calls = backend(call => (call.url === '/profiles/me' && call.method === 'PATCH' ? { status: 200, data: { ...profile, city: 'Guntur' } } : undefined), { ...sampleUser, phone: '+91980000000' })
+    renderApp('/profile/edit')
+    const city = await screen.findByLabelText('City')
+    await userEvent.clear(city)
+    await userEvent.type(city, 'Guntur')
+    const save = screen.getByRole('button', { name: /^Save/ })
+    await userEvent.click(save)
+    await waitFor(() => expect(calls.find(c => c.url === '/profiles/me' && c.method === 'PATCH')?.body).toEqual({ city: 'Guntur' }))
+    await userEvent.type(screen.getByLabelText('Phone (optional)'), '{backspace}')
+    await userEvent.click(save)
+    expect(await screen.findByText('Enter a valid 10-digit Indian mobile number.')).toBeInTheDocument()
+    expect(calls.some(c => c.url === '/users/me')).toBe(false)
+  })
+
   it('lets a worker add a missing number while applying, keeping the message', async () => {
     let attempt = 0
     const calls = backend(call => {
@@ -189,7 +222,7 @@ describe('phone numbers after hiring', () => {
     await userEvent.type(screen.getByLabelText('Your phone number'), '9800000007')
     const save = screen.getByRole('button', { name: 'Save number' })
     await userEvent.click(save)
-    expect(await screen.findByText(/Enter a valid phone number/)).toBeInTheDocument()
+    expect(await screen.findByText(/Enter a valid 10-digit/)).toBeInTheDocument()
     await userEvent.click(save)
     expect(await screen.findByText('This number is already used by another account.')).toBeInTheDocument()
     await userEvent.click(save)

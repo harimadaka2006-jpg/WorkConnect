@@ -181,12 +181,27 @@ def test_international_phone_normalization():
     assert request.phone == "+919876543210"
 
 
-def test_invalid_phone_rejected():
+@pytest.mark.parametrize(
+    "phone",
+    [
+        "12345",
+        "987654321",
+        "+91987654321",
+        "98765432101",
+        "+9198765432101",
+        "5876543210",
+        "+12025550123",
+    ],
+)
+def test_invalid_phone_rejected(phone):
 
-    with pytest.raises(ValidationError):
+    with pytest.raises(
+        ValidationError,
+        match="valid 10-digit Indian mobile number",
+    ):
 
         RegisterRequest(
-            **registration_data(phone="12345")
+            **registration_data(phone=phone)
         )
 
 

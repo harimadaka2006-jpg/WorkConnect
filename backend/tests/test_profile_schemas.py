@@ -51,11 +51,15 @@ def test_user_phone_normalization():
 
 # Test 3
 
-def test_user_invalid_phone_rejected():
+@pytest.mark.parametrize(
+    "phone",
+    ["12345", "987654321", "+91987654321", "+12025550123"],
+)
+def test_user_invalid_phone_rejected(phone):
 
     with pytest.raises(ValidationError):
 
-        UserUpdateRequest(phone="12345")
+        UserUpdateRequest(phone=phone)
 
 
 # Test 4

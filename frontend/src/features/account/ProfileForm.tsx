@@ -56,7 +56,7 @@ export function ProfileForm({
   const hasCoordinates = profile.latitude !== null && profile.longitude !== null
   const defaults = initialValues(user, profile)
   const { register, handleSubmit, formState, control, setValue, setError } = useForm<ProfileFormValues>({
-    resolver: zodResolver(profileFormSchema),
+    resolver: zodResolver(profileFormSchema(defaults.phone)),
     defaultValues: defaults,
   })
   const err = (name: keyof ProfileFormValues) => {

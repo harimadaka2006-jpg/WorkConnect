@@ -16,6 +16,7 @@ from pydantic import (
 
 from app.core.config import settings
 from app.core.security import validate_password
+from app.schemas.phone import normalize_indian_mobile
 from app.schemas.user import UserResponse
 
 
@@ -75,39 +76,7 @@ class RegisterRequest(AuthRequest):
     @classmethod
     def normalize_phone(cls, value):
 
-        if value is None:
-            return None
-
-        if not isinstance(value, str):
-            return value
-
-        value = value.strip()
-
-        if not value:
-            return None
-
-        value = re.sub(r"[\s()-]", "", value)
-
-        # Convert Indian mobile numbers
-        # into a consistent international format.
-
-        if re.fullmatch(r"[6-9][0-9]{9}", value):
-            value = "+91" + value
-
-        elif re.fullmatch(r"91[6-9][0-9]{9}", value):
-            value = "+" + value
-
-        # Validate international phone number format.
-
-        if not re.fullmatch(
-            r"\+[1-9][0-9]{7,14}",
-            value,
-        ):
-            raise ValueError(
-                "Invalid phone number format"
-            )
-
-        return value
+        return normalize_indian_mobile(value)
 
     @field_validator("password")
     @classmethod

@@ -6,6 +6,7 @@ import { useUpdateUser } from '../account/queries'
 import { Alert } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
+import { isIndianMobile } from '../../lib/phone'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { toApiError } from '../../services/api/errors'
 
@@ -36,7 +37,7 @@ function AddPhoneForm() {
   function save(event: FormEvent) {
     event.preventDefault()
     const phone = value.trim()
-    if (!phone) {
+    if (!isIndianMobile(phone)) {
       setError(t('contact.invalid'))
       return
     }
@@ -73,16 +74,20 @@ function AddPhoneForm() {
 
 /**
  * Tells the signed-in user when their number is shared, and lets them add one
- * on the spot. `hired` is only a reminder, so it hides once a number exists.
+ * on the spot. A number saved before the 10-digit rule can be corrected here
+ * too. `hired` is only a reminder, so it hides once a usable number exists.
  */
 export function MyPhoneNotice({ when }: { when: 'applying' | 'accepting' | 'hired' }) {
   const { t } = useTranslation()
   const { user } = useSession()
-  if (!user || (when === 'hired' && user.phone)) return null
+  if (!user) return null
+  const usable = !!user.phone && isIndianMobile(user.phone)
+  if (when === 'hired' && usable) return null
   return (
-    <Alert tone={user.phone ? 'info' : 'warning'}>
-      <p>{t(`contact.${when}`)}</p>
-      {user.phone ? <p className="mt-1 font-semibold">{t('contact.yourNumber', { phone: user.phone })}</p> : <AddPhoneForm />}
+    <Alert tone={usable ? 'info' : 'warning'}>
+      {(when !== 'hired' || !user.phone) && <p>{t(`contact.${when}`)}</p>}
+      {user.phone && !usable && <p className="mt-1 font-semibold">{t('contact.incomplete', { phone: user.phone })}</p>}
+      {usable ? <p className="mt-1 font-semibold">{t('contact.yourNumber', { phone: user.phone })}</p> : <AddPhoneForm />}
     </Alert>
   )
 }
