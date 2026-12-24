@@ -1,6 +1,4 @@
 
-import re
-
 from datetime import datetime
 
 from pydantic import (
@@ -10,6 +8,8 @@ from pydantic import (
     Field,
     field_validator,
 )
+
+from app.schemas.phone import normalize_indian_mobile
 
 
 # ========================================
@@ -83,45 +83,4 @@ class UserUpdateRequest(BaseModel):
     @classmethod
     def normalize_phone(cls, value):
 
-        if value is None:
-            return None
-
-        if not isinstance(value, str):
-            return value
-
-        value = value.strip()
-
-        if not value:
-            return None
-
-        value = re.sub(
-            r"[\s()-]",
-            "",
-            value,
-        )
-
-        if re.fullmatch(
-            r"[6-9][0-9]{9}",
-            value,
-        ):
-
-            value = "+91" + value
-
-        elif re.fullmatch(
-            r"91[6-9][0-9]{9}",
-            value,
-        ):
-
-            value = "+" + value
-
-        if not re.fullmatch(
-            r"\+[1-9][0-9]{7,14}",
-            value,
-        ):
-
-            raise ValueError(
-                "Invalid phone number format"
-            )
-
-        return value
-
+        return normalize_indian_mobile(value)

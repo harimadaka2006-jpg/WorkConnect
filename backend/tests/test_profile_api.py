@@ -268,6 +268,54 @@ def test_update_my_account(client, db, account):
     assert data["phone"] == phone
 
 
+def test_short_phone_saved_earlier_still_works(
+    client,
+    db,
+    account,
+):
+
+    # Saved before 10 digits were required.
+    short_phone = available_test_phone(db)[:-1]
+
+    user = UserRepository(db).get_by_id(
+        account["user"]["id"]
+    )
+
+    user.phone = short_phone
+
+    db.commit()
+
+    login = client.post(
+        f"{BASE_URL}/auth/login",
+        json={
+            "email": account["user"]["email"],
+            "password": TEST_PASSWORD,
+        },
+    )
+
+    assert login.status_code == 200
+
+    assert login.json()["user"]["phone"] == short_phone
+
+    renamed = client.patch(
+        f"{BASE_URL}/users/me",
+        headers=auth_headers(account),
+        json={"full_name": "Ravi Kumar"},
+    )
+
+    assert renamed.status_code == 200
+
+    assert renamed.json()["phone"] == short_phone
+
+    rejected = client.patch(
+        f"{BASE_URL}/users/me",
+        headers=auth_headers(account),
+        json={"phone": short_phone},
+    )
+
+    assert rejected.status_code == 422
+
+
 def test_duplicate_phone_api_rejected(
     client,
     db,
