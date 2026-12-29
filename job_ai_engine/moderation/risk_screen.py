@@ -15,51 +15,115 @@ def normalize(text):
     return ' '.join(''.join(c for c in text if unicodedata.category(c) != 'Cf').split())
 
 
+def normalize_pattern(pattern):
+    """Rules must be in the same form as the text: composed, without joiners."""
+    return ''.join(c for c in unicodedata.normalize('NFC', pattern) if unicodedata.category(c) != 'Cf')
+
+
+# Building blocks for the rules. Every gap is bounded and stays inside one sentence.
+FEE_KIND = (r'(?:registration|registeration|joining|processing|security|training|application|verification|enrol?lment|'
+            r'interview|document(?:ation)?|uniform|id card|kit|form|placement|consultancy|medical|gate pass|refundable|caution)')
+FEE = FEE_KIND + r'\s*(?:fees?|deposits?|charges?|amount|money)'
+AMOUNT = r'(?:(?:rs|inr|₹|రూ|रु)\s*\.?\s*(?<!\d)\d{2,7}(?!\d)|(?<!\d)\d{2,7}(?!\d)\s*(?:rs|inr|/-|rupees?|rupa(?:ya|ye|yalu|ylu|y)|రూపాయలు|రూపాయల|రూ|रुपये|रुपए|रूपये|रुपया|रु)|(?<!\d)\d{3,7}(?!\d))'
+PURPOSE = (r'(?:before joining|to (?:confirm|get|secure|book|reserve|join|register|apply)\b|'
+           r'for (?:(?:the|your|an?) )?(?:id card|uniform|registration|joining|training|kit|form|interview|verification|medical|documents?|gate pass|seat|slot)\b)')
+WALLET = r'(?:phone ?pe|g ?pay|google pay|paytm|upi|bhim|(?:this|my|our|below|given) (?:number|account)|\d{10})'
+TE_FEE = (r'(?:రిజిస్ట్రేషన్|జాయినింగ్|సెక్యూరిటీ|ట్రైనింగ్|శిక్షణ|ప్రాసెసింగ్|అప్లికేషన్|దరఖాస్తు|నమోదు|ఐడీ కార్డు?|యూనిఫాం)'
+          r'\s*(?:ఫీజు|ఫీజ్|రుసుము|ఛార్జీ|చార్జీ|డిపాజిట్)')
+HI_FEE = (r'(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग|ज्वाइनिंग|जॉइनिंग|सिक्योरिटी|सुरक्षा|ट्रेनिंग|प्रशिक्षण|प्रोसेसिंग|आवेदन|फॉर्म|आईडी कार्ड|यूनिफॉर्म|वर्दी)'
+          r'\s*(?:की |का |के )?(?:फीस|फ़ीस|फी|शुल्क|चार्ज|डिपॉजिट|डिपॉज़िट|जमा राशि)')
+# Orders to the reader ("pay", "send"), not promises by the employer ("we will pay").
+TE_PAY = r'(?:కట్టాలి|కట్టండి|చెల్లించాలి|చెల్లించండి|పంపండి|పంపాలి|పంపించండి|జమ చేయండి|జమ చేయాలి|డిపాజిట్ చేయండి|డిపాజిట్ చేయాలి|ఫోన్ ?పే చేయండి|గూగుల్ ?పే చేయండి)'
+HI_PAY = (r'(?:(?:भेजो|भेजें|भेजिए|भेजना|भेज दें|भेज दो|जमा करें|जमा करो|जमा करना|जमा कराएं|देना होगा|देने होंगे|देना पड़ेगा|दीजिए|'
+          r'ट्रांसफर करें|ट्रांसफर करो|फोन ?पे करें|फोन ?पे करो|गूगल ?पे करें|पे करें|पे करो)(?![\u0900-\u097f])|(?:दो|दें)(?=\s*(?:[.!?;,]|$)))')
+ROMAN_PAY = r'(?:kattali|kattandi|kattaali|chellinchali|chellinchandi|pampandi|pampali|pampinchandi|bhejo|bhejna|bhejiye|jama (?:karo|kare|karna|karein)|dena hoga|dene honge|dena padega)\b'
+SECRET = r'(?:otp|pin(?!\s*code)|password|cvv|one[- ]time password|atm card|(?:debit|credit) card|bank (?:account|details|a/c)|account number)'
+
 # Score is an illustrative review priority, not a probability.
 RULES = {
     'upfront_payment': (3, (
-        r'\b(?:pay|send|transfer|deposit|submit)\b[^.!?;\n]{0,45}\b(?:registration|joining|processing|security|training|application)\s*(?:fee|deposit|charge)\b',
-        r'\b(?:registration|joining|processing|security|training|application)\s*(?:fee|deposit|charge)\b[^.!?;\n]{0,24}\b(?:required|mandatory|before joining|must be paid)\b',
-        r'\b(?:pay|send|transfer)\b[^.!?;\n]{0,36}\b(?:before joining|to get (?:the |a )?job|to secure (?:the |a )?job)\b',
-        r'(?:रजिस्ट्रेशन|पंजीकरण|जॉइनिंग)\s*(?:फीस|शुल्क)\s*(?:दो|दें|जमा करें|देना होगा)',
-        r'(?:రిజిస్ట్రేషన్|జాయినింగ్)\s*(?:ఫీజు|రుసుము)\s*(?:చెల్లించండి|కట్టాలి|చెల్లించాలి)',
+        # Naming such a fee is enough, unless the post says there is none.
+        r'\b' + FEE + r'\b(?!\s+(?:slips?|counter|clerk|receipts?|register)\b)',
+        r'\b(?:pay|send|transfer|deposit|submit|give)\b[^.!?;]{0,30}?' + AMOUNT + r'[^.!?;]{0,50}?\b' + PURPOSE,
+        r'\b(?:pay|send|transfer|deposit)\b[^.!?;]{0,15}?' + AMOUNT + r'\s*(?:only\s*)?(?:to|on|in)\s+(?:my |our |the )?' + WALLET,
+        r'\b(?:send|transfer|deposit)\b[^.!?;]{0,15}?' + AMOUNT + r'\s*(?:only\s*)?(?:by|via|through|using)\s+' + WALLET,
+        r'\b(?:pay|transfer|send (?:the )?(?:money|amount))\b(?!\s*(?:is|will|and|details|rate|scale|slip|:))[^.!?;]{0,36}\b(?:before joining|to (?:get|secure|confirm) (?:the |a |your |this )?job)\b',
+        TE_FEE, HI_FEE,
+        AMOUNT + r'[^.!?;]{0,25}?' + TE_PAY,
+        AMOUNT + r'[^.!?;]{0,25}?' + HI_PAY,
+        AMOUNT + r'[^.!?;]{0,25}?\b' + ROMAN_PAY,
     )),
     'credential_request': (5, (
-        r'\b(?:share|send|provide|tell|submit|enter)\s+(?:(?:us|me|your|the|bank|account|upi|card)\s+){0,5}(?:otp|pin|password|cvv|one[- ]time password)\b',
-        r'(?:ओटीपी|otp|पिन|पासवर्ड)\s*(?:भेजें|बताएं|शेयर करें|दो)',
-        r'(?:ఓటీపీ|ఓటిపి|otp|పిన్|పాస్‌వర్డ్|పాస్వర్డ్)\s*(?:పంపండి|చెప్పండి|ఇవ్వండి)',
+        r'\b(?:share|send|provide|tell|submit|enter|give|whatsapp)\s+(?:(?:us|me|your|the|bank|account|upi|card|aadhaa?r|adhaa?r|pan|atm|number|photo|copy|details|and|or|\d-?digit)\s*[,&]?\s+){0,7}' + SECRET + r'\b',
+        r'(?:ओटीपी|otp|पिन|पासवर्ड)\s*(?:नंबर |कोड )?(?:भेजें|भेजो|बताएं|बताओ|बताइए|शेयर करें|शेयर करो|दो|दें)(?![\u0900-\u097f])',
+        r'(?:ఓటీపీ|ఓటిపి|otp|పిన్|పాస్‌వర్డ్|పాస్వర్డ్)\s*(?:నంబర్ |కోడ్ )?(?:పంపండి|చెప్పండి|ఇవ్వండి|షేర్ చేయండి)',
+        r'\b(?:otp|pin|password)\s+(?:number |code )?(?:cheppandi|pampandi|ivvandi|bhejo|batao|bataiye|share chey(?:y)?andi|share karo)\b',
     )),
     'income_claim': (2, (
-        r'\b(?:earn|make|get paid)\b[^.!?;\n]{0,60}\bwithout (?:any )?(?:work|working|effort)\b',
+        r'\b(?:earn|make|get paid)\b[^.!?;]{0,60}\bwithout (?:any )?(?:work|working|effort)\b',
         r'\bguaranteed\s+(?:income|returns|profit)\b',
+        r'\b(?:work|job|sitting) (?:from|at) home\b[^.!?;]{0,50}\b(?:earn|income)\b[^.!?;]{0,20}(?<!\d)\d{3,7}(?!\d)',
+        r'\bearn\b[^.!?;]{0,30}(?<!\d)\d{3,7}(?!\d)[^.!?;]{0,30}\b(?:from|at) home\b',
+        r'\bearn\b[^.!?;\d]{0,20}(?<!\d)(?:[3-9]\d{3}|\d{5,7})(?!\d)\s*(?:rs|inr|rupees|/-)?\s*(?:daily|per day|a day|every day|/ ?day)\b',
         r'बिना\s*(?:काम|मेहनत)\s*(?:किए|किये)',
+        r'घर बैठे[^.!?;]{0,40}(?:कमाएं|कमाओ|कमाइए|कमाये|कमाई)',
         r'పని\s*చేయకుండా\s*(?:డబ్బు|సంపాదించండి)',
+        r'ఇంటి (?:నుండి|నుంచి|వద్ద)[^.!?;]{0,40}సంపాదించ',
     )),
     'pressure_tactic': (1, (
-        r'\b(?:pay|transfer|deposit|send money)\s+(?:right now|immediately|within \d+ (?:minutes|hours))\b',
+        r'\b(?:pay|transfer|deposit|send money)\s+(?:right now|immediately|within \d+ (?:minutes|hours))\b(?!\s+(?:after|on|when))',
         r'\b(?:offer|vacancy|job)\s+(?:expires|closes)\s+unless you pay\b',
     )),
 }
-COMPILED = {key: (weight, tuple(re.compile(p) for p in patterns))
+COMPILED = {key: (weight, tuple(re.compile(normalize_pattern(p)) for p in patterns))
             for key, (weight, patterns) in RULES.items()}
-# Skip only a directly preceding, simple English negation; do not suppress whole posts.
-NEGATED = re.compile(r"(?:\b(?:never|don't|do not|must not|should not|no need to)\s+|\bno\s+)$")
+
+# "No fee" must sit right beside the fee. Only these linking words may come
+# between, so "No experience needed, registration fee 500" is still flagged.
+_LINK = (r'(?:any|a|an|the|need|to|have|has|pay|paying|take|taking|charge|charging|ask|asking|for|collect|collecting|demand|require|'
+         r'kind|type|of|hidden|such|or|and|you|your|us|workers?|candidates?|anyone|anybody|ever|please|send|submit|give|share|'
+         r'money|extra|other|fees?|deposits?|charges?|' + FEE_KIND + r')')
+NEGATED = re.compile(r"(?:\b(?:no|not|never|without|zero|nil|cannot|don't|don’t|doesn't|won't)|(?<![\u0900-\u097f])(?:कोई|बिना)|(?<![\u0c00-\u0c7f])ఎలాంటి)\s+(?:" + _LINK + r'\s+){0,8}$')
+_NOT_AFTER = re.compile(
+    r"\s*(?::|-|=)?\s*(?:(?:is|are|will|shall|to)\s+)?(?:be\s+)?(?:(?:not|never)\s+(?:be\s+)?(?:needed|required|necessary|charged|collected|taken|asked|mandatory|applicable|there)\b|no\s*(?=[.!,;]|$)|isn't|aren't|free\b|nil\b|none\b|zero\b|0\b|waived|"
+    r"(?:(?:paid|covered|borne|given|provided) by (?:the |our )?(?:company|employer|owner|us|contractor)\b)|"
+    r'(?:collection|collected|collect)?\s*from (?:the )?(?:customers?|patients?|students?|parents?|members?|clients?|visitors?|guests?)\b)')
+# Telugu and Hindi put "not" at the end, after the fee.
+_INDIC_NOT = re.compile(r'(?:లేదు|లేవు|లేకుండా|వద్దు|ఉండదు|ఉండవు|తీసుకోము|తీసుకోం|అడగము|అడగం|नहीं|नही|मुफ्त|मुफ़्त|फ्री|माफ|\bnahi\w*|\bledu\b|\bledhu\b|\bvaddu\b|\blekunda\b)')
+_INDIC_DEMAND = re.compile('|'.join(normalize_pattern(p) for p in (TE_PAY, HI_PAY, ROMAN_PAY)))
+# The employer promising wages: "we will pay 700 on PhonePe", "pay Rs 700 daily".
+_EMPLOYER_PAYS = re.compile(r'\b(?:we|i|company|owner|employer|farmer|contractor|he|she|they)\s+(?:(?:will|shall|can|also|always)\s+){0,2}$')
+_WAGE_PERIOD = re.compile(r'\b(?:daily|weekly|monthly|hourly|(?:per|a|every|each) (?:day|week|month|hour|shift))\b|/ ?(?:day|month|hour)\b')
+
+
+def denied(text, match, key):
+    """True when the post says the opposite: no fee, never share, we pay you."""
+    before, after = text[max(0, match.start()-90):match.start()], text[match.end():match.end()+60]
+    if NEGATED.search(before):
+        return True
+    if key != 'upfront_payment':
+        return False
+    if _NOT_AFTER.match(after) or _EMPLOYER_PAYS.search(before):
+        return True
+    first = match.group().split()[0]
+    if first in ('pay', 'transfer', 'send', 'deposit') and _WAGE_PERIOD.search(match.group()):
+        return True
+    clause = re.split(r'[.!?;,]', after)[0]
+    negative = _INDIC_NOT.search(clause)
+    if not negative or _INDIC_DEMAND.search(match.group()):
+        return False
+    return not _INDIC_DEMAND.search(clause[:negative.start()])
 
 
 def screening_flags(title, description):
-    text = normalize(title) + '. ' + normalize(description)
+    # A new line ends a sentence; "Rs. 2,000" does not.
+    text = '. '.join(normalize(line) for line in (title + '\n' + description).splitlines() if line.strip())
+    text = re.sub(r'(?<=\d),(?=\d)', '', re.sub(r'(?<!\w)(rs|inr|రూ|रु)\s*\.\s*(?=\d)', r'\1 ', text))
     flags = []
     for key, (weight, patterns) in COMPILED.items():
-        for pattern in patterns:
-            for match in pattern.finditer(text):
-                if (NEGATED.search(text[max(0, match.start()-45):match.start()])
-                        or (key == 'upfront_payment' and re.search(r'\b(?:not|never)\s+(?:required|mandatory)\b', match.group()))):
-                    continue
-                flags.append({'code': key, 'weight': weight, 'evidence': match.group()})
-                break
-            else:
-                continue
-            break
+        match = next((m for p in patterns for m in p.finditer(text) if not denied(text, m, key)), None)
+        if match:
+            flags.append({'code': key, 'weight': weight, 'evidence': match.group()})
     return flags
 
 
