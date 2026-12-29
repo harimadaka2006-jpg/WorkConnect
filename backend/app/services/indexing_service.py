@@ -4,7 +4,7 @@ from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 import logging
 
-from sqlalchemy import select, and_, or_
+from sqlalchemy import select, and_, or_, func
 from sqlalchemy.orm import Session
 from app.database.connection import SessionLocal
 from app.models.indexing_task import IndexingTask
@@ -15,10 +15,11 @@ from app.repositories.indexing_task_repository import IndexingTaskRepository
 from app.repositories.job_embedding_repository import JobEmbeddingRepository
 from app.services.job_content import calculate_job_content_hash
 from app.services.job_lifecycle import JobLifecycle
-from app.ai.client import AIClient, unpack_vector
+from app.ai.client import AIClient, AIOffline, unpack_vector
 
 LOG = logging.getLogger(__name__)
 LEASE_SECONDS = 600
+OFFLINE_RETRY_SECONDS = 15
 
 
 def utc_now():
@@ -132,7 +133,7 @@ class IndexingService:
                 return claim, False
         return None, len(candidates) == 100
 
-    def finish(self, claim, data=None, *, failed=False):
+    def finish(self, claim, data=None, *, failed=False, offline=False):
         # Reacquire locks after inference. A newer task, changed hash or stolen
         # lease can never overwrite the latest vector or delete a newer vector.
         with self.session_factory() as db:
@@ -143,6 +144,14 @@ class IndexingService:
                 return 'lost_lease'
             if not self._valid(db, task, job, owner, now):
                 self._terminal(task, 'cancelled', now, 'Superseded or unavailable job')
+            elif offline:
+                # Not the job's fault: wait for the AI without using up an attempt.
+                task.status = 'pending'
+                task.attempts -= 1
+                task.available_at = now+timedelta(seconds=OFFLINE_RETRY_SECONDS)
+                task.locked_at = None
+                task.locked_by = None
+                task.last_error = 'AI service offline; waiting for it'
             elif failed:
                 if task.attempts >= task.max_attempts:
                     self._terminal(task, 'failed', now, 'Inference failed; attempt limit reached')
@@ -171,6 +180,10 @@ class IndexingService:
             data = self.client.embed(claim.text) if claim.operation == 'upsert' else None
             if data is not None:
                 unpack_vector(data)
+        except AIOffline:
+            LOG.warning('AI service is offline; task %s will wait for it', claim.task_id)
+            self.finish(claim, offline=True)
+            return True
         except Exception:
             # Do not persist model exceptions, credentials, or raw job text.
             LOG.warning('Inference failed for task %s', claim.task_id)
@@ -191,35 +204,47 @@ class IndexingService:
             if self.job_ids is not None:
                 statement = statement.where(Job.id.in_(self.job_ids))
             ids = list(db.scalars(statement))
-        queued, removed = 0, 0
-        for job_id in ids:
-            with self.session_factory() as db:
-                job, owner = self._lock_job(db, job_id)
-                if job is None:
-                    continue
-                repo = JobEmbeddingRepository(db)
-                if not self._public(job, owner, self.clock()):
-                    # No new delete task needed: public eligibility is checked
-                    # during processing and on every retrieval, including expiry.
-                    repo.delete_all(job_id)
-                    removed += 1
-                    db.commit()
-                    continue
-                current_hash = calculate_job_content_hash(job)
-                embedding = repo.get(job_id, for_update=True)
-                if embedding is not None and embedding.content_hash == current_hash:
-                    try:
-                        unpack_vector(embedding.embedding)
-                        db.commit()
-                        continue
-                    except ValueError:
-                        pass
-                latest_id = self._latest_id(db, job_id)
-                latest = self._lock_task(db, latest_id) if latest_id else None
-                if latest is not None and latest.operation == 'upsert' and latest.content_hash == current_hash and latest.status in ('pending','processing'):
-                    db.commit()
-                    continue
-                IndexingTaskRepository(db).enqueue(job_id=job_id, operation='upsert', content_hash=current_hash)
-                queued += 1
+        results = [self._reconcile_job(job_id) for job_id in ids]
+        return {'queued':results.count('queued'), 'hidden_jobs_checked':results.count('hidden')}
+
+    def requeue_failed(self):
+        """Give open jobs whose latest indexing task failed another chance."""
+        with self.session_factory() as db:
+            latest = select(func.max(IndexingTask.id)).group_by(IndexingTask.job_id)
+            statement = (select(IndexingTask.job_id).join(Job, Job.id == IndexingTask.job_id)
+                         .where(IndexingTask.id.in_(latest), IndexingTask.status == 'failed', Job.status == 'open')
+                         .order_by(IndexingTask.job_id))
+            if self.job_ids is not None:
+                statement = statement.where(IndexingTask.job_id.in_(self.job_ids))
+            ids = list(db.scalars(statement))
+        return [self._reconcile_job(job_id) for job_id in ids].count('queued')
+
+    def _reconcile_job(self, job_id):
+        with self.session_factory() as db:
+            job, owner = self._lock_job(db, job_id)
+            if job is None:
+                return None
+            repo = JobEmbeddingRepository(db)
+            if not self._public(job, owner, self.clock()):
+                # No new delete task needed: public eligibility is checked
+                # during processing and on every retrieval, including expiry.
+                repo.delete_all(job_id)
                 db.commit()
-        return {'queued':queued, 'hidden_jobs_checked':removed}
+                return 'hidden'
+            current_hash = calculate_job_content_hash(job)
+            embedding = repo.get(job_id, for_update=True)
+            if embedding is not None and embedding.content_hash == current_hash:
+                try:
+                    unpack_vector(embedding.embedding)
+                    db.commit()
+                    return None
+                except ValueError:
+                    pass
+            latest_id = self._latest_id(db, job_id)
+            latest = self._lock_task(db, latest_id) if latest_id else None
+            if latest is not None and latest.operation == 'upsert' and latest.content_hash == current_hash and latest.status in ('pending','processing'):
+                db.commit()
+                return None
+            IndexingTaskRepository(db).enqueue(job_id=job_id, operation='upsert', content_hash=current_hash)
+            db.commit()
+            return 'queued'

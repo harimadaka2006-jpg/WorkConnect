@@ -22,6 +22,10 @@ class AIError(Exception):
         self.status = status
 
 
+class AIOffline(AIError):
+    """Nothing is listening: the AI service is stopped or still loading its models."""
+
+
 class Contract(BaseModel):
     model_config = ConfigDict(extra='forbid', allow_inf_nan=False)
 
@@ -132,6 +136,8 @@ class AIClient:
                     raise AIError('Invalid audio or transcription failed', response.status_code)
                 response.raise_for_status()
                 return contract.model_validate(response.json())
+        except (httpx.ConnectError, httpx.ConnectTimeout) as exc:
+            raise AIOffline() from exc
         except (httpx.HTTPError, ValueError, ValidationError) as exc:
             raise AIError() from exc
 

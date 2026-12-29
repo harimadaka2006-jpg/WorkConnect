@@ -56,6 +56,8 @@ After deterministic and smoke checks pass, run the worker in a fourth terminal:
 powershell -NoProfile -ExecutionPolicy Bypass -File .\phase28.ps1 worker
 ```
 
+While the AI service is stopped or still loading, published jobs wait in the queue without using up their three attempts, and are indexed once it answers. At every start, and once an hour, the worker also requeues open jobs whose indexing failed earlier.
+
 Optional one-time development catalog reconciliation (stop the separate worker first):
 
 ```powershell
