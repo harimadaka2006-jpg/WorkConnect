@@ -76,3 +76,7 @@ api_router.include_router(engagement_router)
 # Phase 2.8: marketplace AI
 from app.api.v1.endpoints.ai import router as ai_router
 api_router.include_router(ai_router)
+
+# Privacy choices
+from app.api.v1.endpoints.privacy import router as privacy_router
+api_router.include_router(privacy_router)

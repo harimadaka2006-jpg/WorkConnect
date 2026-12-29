@@ -29,6 +29,8 @@ from app.schemas.engagement import (
     NotificationBulkReadResponse,
 )
 
+from app.schemas.training import ShownListId
+
 
 router = APIRouter(
     dependencies=[
@@ -50,11 +52,13 @@ def save_job(
     job_id: JobPathId,
     current_user: CurrentUser,
     service: EngagementServiceDependency,
+    shown_list_id: ShownListId | None = None,
 ):
 
     return service.save_job(
         current_user.id,
         job_id,
+        shown_list_id,
     )
 
 

@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import type { RankedJob } from '../../types/contracts'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { CompletenessCard } from '../account/CompletenessCard'
+import { TrainingConsentCard } from '../privacy/TrainingConsent'
 
 function QuickSearch() {
   const { t } = useTranslation()
@@ -72,6 +73,7 @@ function Recommendations() {
           job={item.job}
           distanceKm={item.distance_km}
           source="recommendation"
+          listId={recs.data?.shown_list_id}
           onDismiss={() => setDismissed(prev => new Set(prev).add(item.job.id))}
         />
       ))}
@@ -173,6 +175,7 @@ export function HomePage() {
       </section>
       {notice === 'forbidden' && <Alert tone="warning">{t('errors.forbidden')}</Alert>}
       {status === 'authenticated' && <CompletenessCard compact />}
+      <TrainingConsentCard />
       {status === 'authenticated' ? (
         <Recommendations />
       ) : (

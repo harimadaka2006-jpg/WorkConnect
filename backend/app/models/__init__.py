@@ -14,6 +14,12 @@ from app.models.refresh_token import RefreshToken
 from app.models.account_code import EmailVerification, PasswordReset
 from app.models.job_embedding import JobEmbedding
 from app.models.indexing_task import IndexingTask
+from app.models.training import (
+    JobSnapshot,
+    ShownJob,
+    ShownList,
+    TrainingConsent,
+)
 
 
 __all__ = [
@@ -31,4 +37,8 @@ __all__ = [
     "PasswordReset",
     "JobEmbedding",
     "IndexingTask",
+    "TrainingConsent",
+    "ShownList",
+    "ShownJob",
+    "JobSnapshot",
 ]

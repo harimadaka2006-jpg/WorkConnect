@@ -43,10 +43,10 @@ function useInvalidateApplications() {
   }
 }
 
-export function useApply(jobId: number) {
+export function useApply(jobId: number, listId?: number) {
   const invalidate = useInvalidateApplications()
   return useMutation({
-    mutationFn: (message: string | null) => applicationsApi.apply(jobId, message),
+    mutationFn: (message: string | null) => applicationsApi.apply(jobId, message, listId),
     onSuccess: invalidate,
   })
 }

@@ -3,10 +3,23 @@ import argparse
 import logging
 import time
 from sqlalchemy.exc import SQLAlchemyError
+from app.database.connection import SessionLocal
 from app.services.indexing_service import IndexingService
+from app.services.training_data_service import purge_expired
 
 
 RECOVER_SECONDS = 3600  # Also done once at every start.
+
+
+def purge_training_data():
+    """Its own error handling: a problem here must not stop job indexing."""
+    try:
+        deleted = purge_expired(SessionLocal)
+    except SQLAlchemyError:
+        logging.error('Old saved searches could not be deleted; will retry in an hour')
+        return
+    if deleted:
+        logging.info('Deleted %s saved searches that were too old', deleted)
 
 
 def main():
@@ -30,6 +43,7 @@ def main():
                 if time.monotonic() >= recover_at:
                     recovered = service.requeue_failed()
                     recover_at = time.monotonic() + RECOVER_SECONDS
+                    purge_training_data()
                     if recovered:
                         logging.info('Queued %s jobs that were missing from AI search', recovered)
                 processed = service.process_one()

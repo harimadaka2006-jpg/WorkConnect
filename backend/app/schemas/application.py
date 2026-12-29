@@ -12,6 +12,7 @@ from pydantic import (
 )
 
 from app.schemas.job import JobPublicResponse
+from app.schemas.training import ShownListId
 
 
 ApplicationStatus = Literal[
@@ -58,6 +59,9 @@ class ApplicationCreateRequest(ApplicationRequest):
         default=None,
         max_length=2000,
     )
+
+    # The shown list this job was chosen from, if it was saved.
+    shown_list_id: ShownListId | None = None
 
     @field_validator("cover_message", mode="before")
     @classmethod

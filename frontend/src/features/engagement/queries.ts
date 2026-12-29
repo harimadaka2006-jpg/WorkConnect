@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { interactionsApi, savedJobsApi } from '../../services/api/endpoints'
+import { interactionsApi, savedJobsApi, shownList } from '../../services/api/endpoints'
 import type { InteractionCreateRequest, InteractionResponse, SavedJobStateResponse } from '../../types/contracts'
 
 export type InteractionType = InteractionResponse['interaction_type']
@@ -48,10 +48,10 @@ function withId(ids: number[] | undefined, jobId: number, saved: boolean): numbe
   return saved ? [jobId, ...rest] : rest
 }
 
-export function useToggleSaved(jobId: number) {
+export function useToggleSaved(jobId: number, listId?: number | null) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: (save: boolean) => (save ? savedJobsApi.save(jobId) : savedJobsApi.unsave(jobId)),
+    mutationFn: (save: boolean) => (save ? savedJobsApi.save(jobId, listId) : savedJobsApi.unsave(jobId)),
     onMutate: async save => {
       const key = engagementKeys.savedState(jobId)
       await queryClient.cancelQueries({ queryKey: key })
@@ -107,8 +107,8 @@ export function useTrack() {
 export function useDismiss() {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: ({ jobId, source }: { jobId: number; source: InteractionSource }) =>
-      interactionsApi.record({ interaction_type: 'dismiss', job_id: jobId, source }),
+    mutationFn: ({ jobId, source, listId }: { jobId: number; source: InteractionSource; listId?: number | null }) =>
+      interactionsApi.record({ interaction_type: 'dismiss', job_id: jobId, source, ...shownList(listId) }),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['engagement', 'interactions'] }),
   })
 }

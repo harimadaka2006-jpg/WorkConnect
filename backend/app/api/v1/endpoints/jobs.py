@@ -10,6 +10,7 @@ from fastapi import (
 
 from app.api.dependencies import (
     CurrentUser,
+    OptionalUser,
     JobServiceDependency,
     JobPathId,
     prevent_private_caching,
@@ -77,10 +78,12 @@ def list_public_jobs(
         Query(),
     ],
     service: JobServiceDependency,
+    current_user: OptionalUser,
 ):
 
     return service.list_public_jobs(
-        filters
+        filters,
+        viewer_id=current_user.id if current_user else None,
     )
 
 

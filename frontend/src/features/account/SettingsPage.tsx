@@ -7,6 +7,7 @@ import { Alert, Card } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { LanguageSelect, ThemeChooser } from '../../components/layout/Preferences'
+import { TrainingConsentSettings } from '../privacy/TrainingConsent'
 import { EmailStatus } from './EmailVerificationBanner'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 
@@ -56,6 +57,7 @@ export function SettingsPage() {
         </div>
         <ThemeChooser />
       </Card>
+      <TrainingConsentSettings />
       <Card className="space-y-3">
         <h2 className="text-lg font-bold">{t('profile.sessions')}</h2>
         {error && <Alert tone="danger">{error}</Alert>}

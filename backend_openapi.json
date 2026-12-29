@@ -1351,6 +1351,11 @@
         ],
         "summary": "List Public Jobs",
         "operationId": "list_public_jobs_api_v1_jobs_get",
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ],
         "parameters": [
           {
             "name": "search",
@@ -2773,6 +2778,24 @@
               "title": "Job Id"
             },
             "description": "Job identifier"
+          },
+          {
+            "name": "shown_list_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 9223372036854775807,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Shown List Id"
+            }
           }
         ],
         "responses": {
@@ -3853,6 +3876,76 @@
         }
       }
     },
+    "/api/v1/privacy/training-consent": {
+      "get": {
+        "tags": [
+          "Privacy"
+        ],
+        "summary": "Whether my searches may be kept to improve the AI",
+        "operationId": "get_training_consent_api_v1_privacy_training_consent_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingConsentResponse"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Privacy"
+        ],
+        "summary": "Allow or stop keeping my searches; stopping deletes them",
+        "operationId": "set_training_consent_api_v1_privacy_training_consent_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TrainingConsentResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "JWT Bearer Authentication": []
+          }
+        ]
+      }
+    },
     "/": {
       "get": {
         "tags": [
@@ -4084,6 +4177,19 @@
               }
             ],
             "title": "Normalized Query"
+          },
+          "shown_list_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown List Id"
           }
         },
         "type": "object",
@@ -4235,6 +4341,19 @@
               }
             ],
             "title": "Cover Message"
+          },
+          "shown_list_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown List Id"
           }
         },
         "additionalProperties": false,
@@ -5004,6 +5123,19 @@
             ],
             "title": "Source"
           },
+          "shown_list_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown List Id"
+          },
           "duration_seconds": {
             "anyOf": [
               {
@@ -5372,6 +5504,19 @@
             "maximum": 100.0,
             "minimum": 1.0,
             "title": "Page Size"
+          },
+          "shown_list_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown List Id"
           }
         },
         "type": "object",
@@ -7358,6 +7503,73 @@
         ],
         "title": "TokenResponse"
       },
+      "TrainingConsentRequest": {
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "notice_version": {
+            "type": "string",
+            "maxLength": 20,
+            "minLength": 1,
+            "title": "Notice Version"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "te",
+              "hi"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "allowed",
+          "notice_version",
+          "language"
+        ],
+        "title": "TrainingConsentRequest"
+      },
+      "TrainingConsentResponse": {
+        "properties": {
+          "allowed": {
+            "type": "boolean",
+            "title": "Allowed"
+          },
+          "answered": {
+            "type": "boolean",
+            "title": "Answered"
+          },
+          "notice_version": {
+            "type": "string",
+            "title": "Notice Version"
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "allowed",
+          "answered",
+          "notice_version",
+          "decided_at"
+        ],
+        "title": "TrainingConsentResponse"
+      },
       "UnreadCountResponse": {
         "properties": {
           "unread_count": {
@@ -7629,6 +7841,19 @@
               }
             ],
             "title": "Normalized Query"
+          },
+          "shown_list_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 9.223372036854776e+18,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shown List Id"
           },
           "transcript": {
             "type": "string",

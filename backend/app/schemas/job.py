@@ -14,6 +14,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.schemas.training import ShownListId
+
 
 # ========================================
 # Supported values
@@ -577,6 +579,9 @@ class JobListResponse(BaseModel):
         ge=1,
         le=100,
     )
+
+    # Set only when this list was saved with the person's permission.
+    shown_list_id: ShownListId | None = None
 
 
 class EmployerJobListResponse(BaseModel):

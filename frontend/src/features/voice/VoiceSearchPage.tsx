@@ -143,6 +143,7 @@ export function VoiceSearchPage() {
                     job={item.job}
                     distanceKm={item.distance_km}
                     source="voice_search"
+                    listId={result.shown_list_id}
                     onDismiss={() => setDismissed(prev => new Set(prev).add(item.job.id))}
                   />
                 ))}

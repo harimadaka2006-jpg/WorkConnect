@@ -526,7 +526,7 @@
     }
   },
   "activity": {
-    "why": "Your activity helps us suggest better jobs. Only you can see it.",
+    "why": "Your activity helps us suggest better jobs. Other users can't see this page.",
     "jobsTab": "Jobs",
     "searchesTab": "Searches",
     "empty": "No activity yet",
@@ -657,5 +657,66 @@
     "asSaved": "{{value}} (as saved)",
     "states": "States",
     "territories": "Union territories"
+  },
+  "privacy": {
+    "title": "How WorkConnect uses your information",
+    "link": "Privacy notice",
+    "beforeJoining": "See how we use your information:",
+    "updated": "Updated December 2026",
+    "contact": "To ask a question, or to have your information corrected or deleted, write to",
+    "saved": {
+      "title": "What we save",
+      "points": [
+        "Your account: name, email, phone number and a protected form of your password.",
+        "Your profile, if you fill it in: photo, skills, experience, place and language.",
+        "Jobs you post or save, and your applications with their messages.",
+        "What you search for while signed in, and the jobs you open or hide.",
+        "For voice search, the words we heard. We do not save the recording."
+      ]
+    },
+    "use": {
+      "title": "What we use it for",
+      "points": [
+        "To run your account and to connect workers with employers.",
+        "To suggest jobs to you. What you open, save and apply for can also improve suggestions for people with similar interests. They are not told who you are."
+      ]
+    },
+    "see": {
+      "title": "Who can see it",
+      "points": [
+        "Everyone can see your job post once it is approved and published.",
+        "When you apply, the employer sees your name and message. You see each other's phone numbers only after the employer accepts you.",
+        "WorkConnect admins can see job posts, and your contact details when they help with your account."
+      ]
+    },
+    "training": {
+      "title": "Improving our AI, only if you say yes",
+      "points": [
+        "If you say yes, we also keep the jobs we show you, their order and scores, and what you do with them: open, save, hide, apply or get hired.",
+        "With them we keep your search words, filters, language and the time. We remove the phone numbers and email addresses we find in the words, and we do not keep your exact location.",
+        "We use this only to check and train WorkConnect's job search and suggestions.",
+        "We keep it for up to 2 years. If you turn it off, we stop and delete it. An AI model that was already trained does not change.",
+        "This is only for people aged 18 or over. If you say no, WorkConnect works the same for you."
+      ]
+    },
+    "choices": {
+      "title": "Your choices",
+      "points": [
+        "You can change your profile, skills and photo at any time.",
+        "You can turn AI improvement on or off in Settings at any time.",
+        "We keep your other information while you have an account."
+      ]
+    },
+    "ask": {
+      "title": "Help improve job search?",
+      "body": "May we keep your searches, the jobs we show you and what you choose, to check and train WorkConnect's AI? We keep them for up to 2 years. You can turn this off in Settings at any time, and we will delete them.",
+      "age": "Say yes only if you are 18 or over. If you say no, everything works the same.",
+      "yes": "Yes, I agree",
+      "no": "No, thanks",
+      "on": "On: you said yes.",
+      "off": "Off: we are not keeping them.",
+      "turnOff": "Turn off and delete",
+      "outdated": "This page is out of date. Reload it and answer again."
+    }
   }
 }

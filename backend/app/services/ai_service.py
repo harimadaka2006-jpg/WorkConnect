@@ -22,6 +22,7 @@ from app.schemas.ai import (AIResults, RankedJob, VoiceResults, AISearchRequest,
                             ClassificationResponse, ScreeningResponse)
 from app.services.job_content import calculate_job_content_hash
 from app.services.job_service import JobService
+from app.services.training_data_service import TrainingDataService
 
 CATEGORY_MAP = {
     'Agriculture':'Agriculture', 'Construction':'Construction',
@@ -199,12 +200,22 @@ class AIService:
         return AIResults(items=items, count=len(items), indexed_candidates=len(documents),
                          unindexed_candidates=missing, normalized_query=ranking.normalized_query)
 
+    def _keep(self, user_id, request, result, kind, *, language=None):
+        """Save the list for training if the person allowed it. Never fails the search."""
+        result.shown_list_id = TrainingDataService(self.db).record_list(
+            user_id, kind=kind, filters=request.model_dump(mode='json'),
+            results=[(position, item.job, item.model_dump(mode='json', exclude={'job'}))
+                     for position, item in enumerate(result.items, 1)],
+            candidates=result.indexed_candidates, query=getattr(request, 'query', None),
+            normalized_query=result.normalized_query, language=language)
+        return result
+
     def health(self, user_id):
         self._active(user_id)
         self.db.rollback()
         return self.client.health()
 
-    def search(self, user_id, request, *, event_type='search'):
+    def search(self, user_id, request, *, event_type='search', language=None):
         try:
             self._active(user_id)
             docs, missing = self._catalog(user_id, request)
@@ -217,7 +228,7 @@ class AIService:
                     search_query=request.query, source='voice_search' if event_type == 'voice_search' else 'search',
                     event_metadata={'origin':'ai_backend'})
             self.db.commit()
-            return result
+            return self._keep(user_id, request, result, event_type, language=language)
         except Exception:
             self.db.rollback()
             raise
@@ -237,7 +248,7 @@ class AIService:
             self._active(user_id)
             result = self._hydrate(user_id, request, docs, ranking, missing, recommendations=True)
             self.db.rollback()
-            return result
+            return self._keep(user_id, request, result, 'recommendation') if result.items else result
         except Exception:
             self.db.rollback()
             raise
@@ -283,5 +294,5 @@ class AIService:
             result = AIResults(items=[], count=0, indexed_candidates=0, unindexed_candidates=0, normalized_query='')
         else:
             request = AISearchRequest(query=text, **filters.model_dump())
-            result = self.search(user_id, request, event_type='voice_search')
+            result = self.search(user_id, request, event_type='voice_search', language=transcript.language)
         return VoiceResults(**result.model_dump(), **transcript.model_dump())

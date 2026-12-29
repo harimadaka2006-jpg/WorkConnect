@@ -45,6 +45,8 @@ import type {
   SkillListResponse,
   SkillResponse,
   SkillUpdateRequest,
+  TrainingConsentRequest,
+  TrainingConsentResponse,
   UnreadCountResponse,
   UserResponse,
   UserSkillResponse,
@@ -107,6 +109,11 @@ export function compact<T extends object>(params: T): Partial<T> {
   ) as Partial<T>
 }
 
+/** Links a choice to the saved list the job was picked from, when there is one. */
+export function shownList(listId?: number | null): { shown_list_id?: number } {
+  return listId ? { shown_list_id: listId } : {}
+}
+
 export const jobsApi = {
   list: (params: JobListParams, signal?: AbortSignal) =>
     api.get<JobListResponse>('/jobs', { params: compact(params), signal }).then(r => r.data),
@@ -138,12 +145,19 @@ export const employerJobsApi = {
 }
 
 export const applicationsApi = {
-  apply: (jobId: number, coverMessage: string | null) =>
-    api.post<ApplicationResponse>(`/jobs/${jobId}/applications`, { cover_message: coverMessage }).then(r => r.data),
+  apply: (jobId: number, coverMessage: string | null, listId?: number | null) =>
+    api.post<ApplicationResponse>(`/jobs/${jobId}/applications`, { cover_message: coverMessage, ...shownList(listId) }).then(r => r.data),
   mine: (params: PageParams & { status?: ApplicationStatus }, signal?: AbortSignal) =>
     api.get<ApplicationListResponse>('/applications/me', { params: compact(params), signal }).then(r => r.data),
   withdraw: (applicationId: number) =>
     api.post<ApplicationResponse>(`/applications/me/${applicationId}/withdraw`).then(r => r.data),
+}
+
+export const privacyApi = {
+  trainingConsent: (signal?: AbortSignal) =>
+    api.get<TrainingConsentResponse>('/privacy/training-consent', { signal }).then(r => r.data),
+  setTrainingConsent: (body: TrainingConsentRequest) =>
+    api.put<TrainingConsentResponse>('/privacy/training-consent', body).then(r => r.data),
 }
 
 export const usersApi = {
@@ -183,7 +197,7 @@ export const savedJobsApi = {
     api.get<SavedJobListResponse>('/saved-jobs', { params: compact(params), signal }).then(r => r.data),
   state: (jobId: number, signal?: AbortSignal) =>
     api.get<SavedJobStateResponse>(`/saved-jobs/${jobId}`, { signal }).then(r => r.data),
-  save: (jobId: number) => api.put<SavedJobStateResponse>(`/saved-jobs/${jobId}`).then(r => r.data),
+  save: (jobId: number, listId?: number | null) => api.put<SavedJobStateResponse>(`/saved-jobs/${jobId}`, undefined, { params: shownList(listId) }).then(r => r.data),
   unsave: (jobId: number) => api.delete<SavedJobStateResponse>(`/saved-jobs/${jobId}`).then(r => r.data),
 }
 

@@ -33,6 +33,7 @@ from app.services.job_content import (
 )
 
 from app.services.job_lifecycle import JobLifecycle
+from app.services.training_data_service import TrainingDataService
 
 from app.services.email_verification_service import ensure_email_verified
 from app.services.exceptions import (
@@ -603,13 +604,15 @@ class JobService:
     def list_public_jobs(
         self,
         request: JobSearchRequest,
+        *,
+        viewer_id: int | None = None,
     ) -> JobListResponse:
 
         jobs, total = self.jobs.list_public_jobs(
             request
         )
 
-        return JobListResponse(
+        result = JobListResponse(
             items=[
                 JobPublicResponse.model_validate(job)
                 for job in jobs
@@ -618,6 +621,42 @@ class JobService:
             page=request.page,
             page_size=request.page_size,
         )
+
+        filters = request.model_dump(
+            mode="json",
+            exclude_none=True,
+            exclude={"search", "sort_by", "page", "page_size"},
+        )
+
+        # The plain list of newest jobs is not a search.
+
+        if viewer_id is not None and (request.search or filters):
+
+            first = (request.page - 1) * request.page_size + 1
+
+            result.shown_list_id = TrainingDataService(
+                self.db
+            ).record_list(
+                viewer_id,
+                kind="browse",
+                query=request.search,
+                filters={
+                    **filters,
+                    "sort_by": request.sort_by,
+                    "page": request.page,
+                },
+                results=[
+                    (position, job, None)
+                    for position, job in enumerate(
+                        result.items,
+                        first,
+                    )
+                    if job.employer_id != viewer_id
+                ],
+                candidates=total,
+            )
+
+        return result
 
     # ========================================
     # Administrator job listings
