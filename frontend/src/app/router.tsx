@@ -33,6 +33,7 @@ export const routes: RouteObject[] = [
           // Public: conventional browsing works without an account.
           { index: true, element: <HomePage /> },
           { path: 'search', lazy: lazy(() => import('../features/search/SearchPage'), 'SearchPage') },
+          { path: 'privacy', lazy: lazy(() => import('../features/privacy/PrivacyPage'), 'PrivacyPage') },
           { path: 'jobs/:jobId', lazy: lazy(() => import('../features/jobs/JobDetailsPage'), 'JobDetailsPage') },
           {
             element: <RedirectIfAuthenticated />,

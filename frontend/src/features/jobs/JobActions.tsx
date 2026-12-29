@@ -10,13 +10,13 @@ import { cn } from '../../lib/cn'
  * `exact` (job details) asks the backend for this job's state; list cards use
  * the shared saved-id list.
  */
-export function SaveButton({ jobId, employerId, compact = false, exact = false }: { jobId: number; employerId: number; compact?: boolean; exact?: boolean }) {
+export function SaveButton({ jobId, employerId, compact = false, exact = false, listId }: { jobId: number; employerId: number; compact?: boolean; exact?: boolean; listId?: number | null }) {
   const { t } = useTranslation()
   const { status, user } = useSession()
   const own = user?.id === employerId
   const state = useSavedState(jobId, exact && !own)
   const ids = useSavedIds()
-  const toggle = useToggleSaved(jobId)
+  const toggle = useToggleSaved(jobId, listId)
   if (status !== 'authenticated' || own) return null
   const saved = exact ? (state.data?.saved ?? false) : (ids.data?.includes(jobId) ?? false)
   const loading = exact ? state.isPending : ids.isPending
@@ -39,7 +39,7 @@ export function SaveButton({ jobId, employerId, compact = false, exact = false }
 }
 
 /** "Not interested": records a dismiss signal so the job stops being recommended. */
-export function DismissButton({ jobId, source, onDismissed }: { jobId: number; source: InteractionSource; onDismissed: () => void }) {
+export function DismissButton({ jobId, source, listId, onDismissed }: { jobId: number; source: InteractionSource; listId?: number | null; onDismissed: () => void }) {
   const { t } = useTranslation()
   const dismiss = useDismiss()
   return (
@@ -49,7 +49,7 @@ export function DismissButton({ jobId, source, onDismissed }: { jobId: number; s
       title={t('engagement.notInterested')}
       aria-label={t('engagement.notInterested')}
       loading={dismiss.isPending}
-      onClick={() => dismiss.mutate({ jobId, source }, { onSuccess: onDismissed })}
+      onClick={() => dismiss.mutate({ jobId, source, listId }, { onSuccess: onDismissed })}
     >
       <EyeOff aria-hidden className="size-4" />
     </Button>

@@ -209,6 +209,7 @@ function AiResults({ state, onBrowseInstead }: { state: SearchState; onBrowseIns
               job={item.job}
               distanceKm={item.distance_km}
               source="search"
+              listId={data.shown_list_id}
               onDismiss={() => setDismissed(prev => new Set(prev).add(item.job.id))}
             />
           ))}
@@ -241,7 +242,7 @@ function BrowseResults({ state, onPage }: { state: SearchState; onPage: (page: n
       {items.length ? (
         <JobGrid>
           {items.map(job => (
-            <JobCard key={job.id} job={job} />
+            <JobCard key={job.id} job={job} listId={list.data.shown_list_id} />
           ))}
         </JobGrid>
       ) : (

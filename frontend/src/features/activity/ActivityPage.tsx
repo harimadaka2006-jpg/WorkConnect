@@ -6,6 +6,7 @@ import { useInteractions, useSearchHistory, type InteractionType } from '../enga
 import { Alert, EmptyState, PageHeader, Skeleton } from '../../components/ui/Feedback'
 import { ChipTabs, Pager } from '../../components/ui/Tabs'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
+import { PrivacyLink } from '../privacy/PrivacyLink'
 import { localeFor } from '../../lib/format'
 
 const TYPES: Array<InteractionType | ''> = ['', 'view', 'click', 'save', 'apply', 'dismiss', 'withdraw']
@@ -92,7 +93,7 @@ export function ActivityPage() {
   return (
     <div className="max-w-2xl space-y-4">
       <PageHeader title={t('nav.activity')} />
-      <p className="text-sm text-ink-muted">{t('activity.why')}</p>
+      <p className="text-sm text-ink-muted">{t('activity.why')} <PrivacyLink /></p>
       <ChipTabs
         label={t('nav.activity')}
         value={tab}

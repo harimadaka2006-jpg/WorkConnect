@@ -32,6 +32,7 @@ from app.schemas.engagement import (
 )
 
 from app.services.job_lifecycle import JobLifecycle
+from app.services.training_data_service import mark_choice
 
 from app.services.exceptions import (
     EngagementAccountNotFoundError,
@@ -183,6 +184,7 @@ class EngagementService:
         self,
         user_id: int,
         job_id: int,
+        shown_list_id: int | None = None,
     ) -> SavedJobStateResponse:
 
         try:
@@ -216,6 +218,14 @@ class EngagementService:
                     job_id=job_id,
                     interaction_type="save",
                     source="bookmark",
+                )
+
+                mark_choice(
+                    self.db,
+                    user_id=user_id,
+                    shown_list_id=shown_list_id,
+                    job_id=job_id,
+                    choice="save",
                 )
 
             response = SavedJobStateResponse(
@@ -407,6 +417,15 @@ class EngagementService:
                 event_metadata={
                     "origin": "client",
                 },
+            )
+
+            mark_choice(
+                self.db,
+                user_id=user_id,
+                shown_list_id=request.shown_list_id,
+                job_id=request.job_id,
+                choice=request.interaction_type,
+                seconds=request.duration_seconds,
             )
 
             response = (

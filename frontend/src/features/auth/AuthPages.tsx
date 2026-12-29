@@ -10,6 +10,7 @@ import { loginSchema, registerSchema, type LoginValues, type RegisterValues } fr
 import { Button } from '../../components/ui/Button'
 import { TextField } from '../../components/ui/Field'
 import { Alert, Card } from '../../components/ui/Feedback'
+import { PrivacyLink } from '../privacy/PrivacyLink'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { toApiError } from '../../services/api/errors'
 
@@ -182,6 +183,9 @@ export function RegisterPage() {
             {formState.isSubmitting ? t('auth.working') : t('auth.register')}
           </Button>
         </form>
+        <p className="text-sm text-ink-muted">
+          {t('privacy.beforeJoining')} <PrivacyLink />
+        </p>
         <p className="text-sm text-ink-muted">
           {t('auth.haveAccount')}{' '}
           <Link to="/login" state={location.state} className="font-semibold text-brand underline">

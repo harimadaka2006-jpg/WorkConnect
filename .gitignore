@@ -116,3 +116,6 @@ htmlcov/
 
 # Temporary development seed records
 phase31_seed_*.json
+
+# Searches exported for AI training
+backend/training_exports/

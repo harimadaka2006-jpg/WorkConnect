@@ -1,6 +1,7 @@
 from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, model_validator, field_validator
 from app.schemas.job import JobPublicResponse, JobResponse
+from app.schemas.training import ShownListId
 from app.ai.client import Classification, Screening, Hit
 
 
@@ -82,6 +83,8 @@ class AIResults(BaseModel):
     indexed_candidates: int
     unindexed_candidates: int
     normalized_query: str | None = None
+    # Set only when this list was saved with the person's permission.
+    shown_list_id: ShownListId | None = None
 
 
 class VoiceResults(AIResults):

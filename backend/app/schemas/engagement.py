@@ -12,6 +12,7 @@ from pydantic import (
 )
 
 from app.schemas.job import JobPublicResponse
+from app.schemas.training import ShownListId
 
 
 InteractionType = Literal[
@@ -71,6 +72,9 @@ class InteractionCreateRequest(EngagementRequest):
 
     source: InteractionSource | None = None
 
+    # The shown list this job was chosen from, if it was saved.
+    shown_list_id: ShownListId | None = None
+
     duration_seconds: int | None = Field(
         default=None,
         strict=True,
@@ -99,6 +103,11 @@ class InteractionCreateRequest(EngagementRequest):
             if self.job_id is not None:
                 raise ValueError(
                     "Search events cannot contain a job ID"
+                )
+
+            if self.shown_list_id is not None:
+                raise ValueError(
+                    "Search events cannot contain a shown list"
                 )
 
         else:

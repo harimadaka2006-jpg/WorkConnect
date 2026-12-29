@@ -22,6 +22,10 @@ EXPECTED_TABLES = {
     "password_resets",
     "job_embeddings",
     "indexing_tasks",
+    "training_consents",
+    "shown_lists",
+    "shown_jobs",
+    "job_snapshots",
 }
 
 

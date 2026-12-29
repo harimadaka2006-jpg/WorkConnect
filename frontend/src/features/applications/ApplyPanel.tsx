@@ -18,14 +18,14 @@ import { formatDate } from '../../lib/format'
 const MESSAGE_MAX = 2000
 
 /** Apply / application status block on the job details page. */
-export function ApplyPanel({ job }: { job: JobPublicResponse }) {
+export function ApplyPanel({ job, listId }: { job: JobPublicResponse; listId?: number }) {
   const { t, i18n } = useTranslation()
   const location = useLocation()
   const { status, user } = useSession()
   const own = user?.id === job.employer_id
   const signedIn = status === 'authenticated'
   const mine = useMyApplicationForJob(job.id, signedIn && !own)
-  const apply = useApply(job.id)
+  const apply = useApply(job.id, listId)
   const withdraw = useWithdraw()
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState('')

@@ -6,6 +6,7 @@ import type { JobPublicResponse } from '../../types/contracts'
 import { experienceYears, formatMoney } from '../../lib/format'
 import { categoryLabel } from './categoryLabel'
 import { jobPlace } from './jobPlace'
+import { shownList } from '../../services/api/endpoints'
 import { DismissButton, SaveButton } from './JobActions'
 import { useTrack, type InteractionSource } from '../engagement/queries'
 
@@ -31,12 +32,15 @@ export function JobCard({
   job,
   distanceKm,
   source = 'search',
+  listId,
   onDismiss,
 }: {
   job: JobPublicResponse
   distanceKm?: number | null
   /** Where the card is shown; sent with click/dismiss signals. */
   source?: InteractionSource
+  /** The saved list this card belongs to, when the user allowed saving. */
+  listId?: number | null
   /** When set, a "not interested" control is shown (recommendations, AI results). */
   onDismiss?: () => void
 }) {
@@ -54,15 +58,15 @@ export function JobCard({
           <span />
         )}
         <div className="-mr-1 -mt-1 flex items-center gap-1">
-          {onDismiss && <DismissButton jobId={job.id} source={source} onDismissed={onDismiss} />}
-          <SaveButton jobId={job.id} employerId={job.employer_id} compact />
+          {onDismiss && <DismissButton jobId={job.id} listId={listId} source={source} onDismissed={onDismiss} />}
+          <SaveButton jobId={job.id} listId={listId} employerId={job.employer_id} compact />
         </div>
       </div>
       <h3 className="text-lg font-bold leading-snug">
         <Link
           to={`/jobs/${job.id}`}
-          state={{ source }}
-          onClick={() => track({ interaction_type: 'click', job_id: job.id, source }, job.employer_id)}
+          state={{ source, listId }}
+          onClick={() => track({ interaction_type: 'click', job_id: job.id, source, ...shownList(listId) }, job.employer_id)}
           className="hover:underline focus-visible:underline"
         >
           {job.title}

@@ -174,6 +174,40 @@ CurrentUser = Annotated[
 
 
 # ----------------------------------------
+# Signed-in user on a public page, if any
+# ----------------------------------------
+
+def get_optional_user(
+    credentials: Annotated[
+        HTTPAuthorizationCredentials | None,
+        Depends(bearer_scheme),
+    ],
+    service: AuthServiceDependency,
+) -> UserResponse | None:
+
+    if credentials is None:
+
+        return None
+
+    try:
+
+        return get_current_user(
+            credentials,
+            service,
+        )
+
+    except HTTPException:
+
+        return None
+
+
+OptionalUser = Annotated[
+    UserResponse | None,
+    Depends(get_optional_user),
+]
+
+
+# ----------------------------------------
 # Administrator authorization
 # ----------------------------------------
 

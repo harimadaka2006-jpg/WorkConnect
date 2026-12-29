@@ -10,6 +10,7 @@ import { Alert, Card, Skeleton } from '../../components/ui/Feedback'
 import { Button } from '../../components/ui/Button'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { experienceYears, formatDate } from '../../lib/format'
+import { shownList } from '../../services/api/endpoints'
 import { toApiError } from '../../services/api/errors'
 import { SaveButton } from './JobActions'
 import { ApplyPanel } from '../applications/ApplyPanel'
@@ -22,7 +23,7 @@ const LANGUAGE_NAMES: Record<string, string> = { en: 'English', te: 'తెల�
 const SOURCES: ReadonlySet<string> = new Set(['feed', 'search', 'voice_search', 'recommendation', 'saved_jobs', 'job_details'])
 
 /** Records one "view" per visit, tagged with where the user came from. */
-function useViewSignal(jobId: number, employerId: number | undefined) {
+function useViewSignal(jobId: number, employerId: number | undefined, listId: number | undefined) {
   const track = useTrack()
   const location = useLocation()
   const from = (location.state as { source?: string } | null)?.source
@@ -35,9 +36,9 @@ function useViewSignal(jobId: number, employerId: number | undefined) {
       // Sub-second visits (including React's dev double-mount) are not real views.
       const seconds = Math.min(86_400, Math.round((Date.now() - started) / 1000))
       if (seconds < 1) return
-      track({ interaction_type: 'view', job_id: jobId, source, duration_seconds: seconds }, employerId)
+      track({ interaction_type: 'view', job_id: jobId, source, duration_seconds: seconds, ...shownList(listId) }, employerId)
     }
-  }, [jobId, employerId, source, track])
+  }, [jobId, employerId, listId, source, track])
 }
 
 export function JobDetailsPage() {
@@ -53,7 +54,8 @@ export function JobDetailsPage() {
   const lookUpMine = notPublic && session !== 'anonymous'
   const mine = useMyApplicationForJob(id, notPublic)
   const applied = notPublic ? mine.data : null
-  useViewSignal(id, notPublic ? undefined : job.data?.employer_id)
+  const listId = (useLocation().state as { listId?: number } | null)?.listId
+  useViewSignal(id, notPublic ? undefined : job.data?.employer_id, listId)
 
   const back = (
     <Button variant="ghost" onClick={() => (window.history.length > 1 ? navigate(-1) : navigate('/search'))}>
@@ -108,7 +110,7 @@ export function JobDetailsPage() {
           )}
           <div className="flex items-start justify-between gap-3">
             <h1 className="text-2xl font-bold">{data.title}</h1>
-            {!applied && <SaveButton jobId={data.id} employerId={data.employer_id} exact />}
+            {!applied && <SaveButton jobId={data.id} employerId={data.employer_id} exact listId={listId} />}
           </div>
           {applied && applied.job_state !== 'open' && <p className="font-medium">{t(`myWork.jobState.${applied.job_state}`)}</p>}
           <JobWage job={data} />
@@ -134,7 +136,7 @@ export function JobDetailsPage() {
           {posted && expires && !applied && ' · '}
           {expires && !applied && t('job.expires', { date: expires })}
         </p>
-        <ApplyPanel job={data} />
+        <ApplyPanel job={data} listId={listId} />
       </Card>
     </div>
   )

@@ -21,6 +21,7 @@ export interface AIResults {
   indexed_candidates: number
   unindexed_candidates: number
   normalized_query?: string | null
+  shown_list_id?: number | null
 }
 
 export interface AISearchRequest {
@@ -38,6 +39,7 @@ export interface AISearchRequest {
 
 export interface ApplicationCreateRequest {
   cover_message?: string | null
+  shown_list_id?: number | null
 }
 
 export interface ApplicationListResponse {
@@ -167,6 +169,7 @@ export interface InteractionCreateRequest {
   search_query?: string | null
   source?: "feed" | "search" | "voice_search" | "recommendation" | "saved_jobs" | "job_details" | null
   duration_seconds?: number | null
+  shown_list_id?: number | null
 }
 
 export interface InteractionListResponse {
@@ -212,6 +215,7 @@ export interface JobListResponse {
   total: number
   page: number
   page_size: number
+  shown_list_id?: number | null
 }
 
 export interface JobModerationRequest {
@@ -512,6 +516,19 @@ export interface TokenResponse {
   expires_in: number
 }
 
+export interface TrainingConsentRequest {
+  allowed: boolean
+  notice_version: string
+  language: "en" | "te" | "hi"
+}
+
+export interface TrainingConsentResponse {
+  allowed: boolean
+  answered: boolean
+  notice_version: string
+  decided_at: string | null
+}
+
 export interface UnreadCountResponse {
   unread_count: number
 }
@@ -568,4 +585,5 @@ export interface VoiceResults {
   transcript: string
   language: string
   speech_model: string
+  shown_list_id?: number | null
 }

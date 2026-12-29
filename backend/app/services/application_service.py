@@ -31,6 +31,7 @@ from app.schemas.application import (
 
 from app.schemas.job import JobPublicResponse
 
+from app.services.training_data_service import mark_choice
 from app.services.application_lifecycle import (
     ApplicationLifecycle,
 )
@@ -545,6 +546,14 @@ class ApplicationService:
                 event_metadata={
                     "application_id": application.id,
                 },
+            )
+
+            mark_choice(
+                self.db,
+                user_id=applicant_id,
+                shown_list_id=request.shown_list_id,
+                job_id=job.id,
+                choice="apply",
             )
 
             response = self._response(application)
