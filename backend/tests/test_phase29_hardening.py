@@ -13,7 +13,7 @@ from app.core.hardening import RateLimiter, HTTPHardening, visitor_key
 def config(**kw):
     return SimpleNamespace(**(dict(HARDEN_RATE_ENABLED=True,RATE_GENERAL=100,RATE_LOGIN=2,
         RATE_REGISTER=2,RATE_REFRESH=2,RATE_ACCOUNT_CODE=2,RATE_SEARCH=2,RATE_VOICE=2,RATE_CLASSIFY=2,
-        HTTP_MAX_INFLIGHT=4,AI_MAX_INFLIGHT=1,HTTP_MAX_BODY_BYTES=1024,
+        HTTP_MAX_INFLIGHT=4,AI_MAX_INFLIGHT=1,AI_MAX_WAITING=0,AI_WAIT_SECONDS=5,HTTP_MAX_BODY_BYTES=1024,
         HTTP_BODY_TIMEOUT=.05,HARDEN_HSTS=False)|kw))
 
 
@@ -120,6 +120,48 @@ def test_ai_concurrency_and_release():
             finally: release.set(); assert (await first).status_code==200
             assert (await c.post('/api/v1/ai/search')).status_code==429 # admission attempts count
     asyncio.run(run())
+
+
+def ai_queue(count, cancel=(), **kw):
+    """Send requests one by one while the only AI place is taken; return statuses and the order served."""
+    async def run():
+        app=FastAPI(); release=asyncio.Event(); order=[]
+        @app.post('/api/v1/ai/search')
+        async def search(n:int):
+            order.append(n); await release.wait(); return {}
+        @app.post('/echo')
+        async def echo(): return {}
+        guard=HTTPHardening(app,config(RATE_SEARCH=100,**kw))
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=guard),base_url='http://testserver') as c:
+            calls=[]
+            for n in range(count):
+                calls.append(asyncio.create_task(c.post('/api/v1/ai/search',params={'n':n})))
+                await asyncio.sleep(.02)
+            for n in cancel: calls[n].cancel()
+            assert (await c.post('/echo')).status_code==200  # The rest of the site is not held up.
+            await asyncio.sleep(.1); release.set()
+            done=await asyncio.gather(*calls,return_exceptions=True)
+            statuses=[None if isinstance(r,BaseException) else r.status_code for r in done]
+            assert (guard.active,guard.expensive,len(guard.waiting))==(0,0,0)
+            assert (await c.post('/api/v1/ai/search',params={'n':99})).status_code==200
+        return statuses,order[:-1]
+    return asyncio.run(run())
+
+
+def test_third_ai_request_waits_its_turn():
+    assert ai_queue(4,AI_MAX_INFLIGHT=2,AI_MAX_WAITING=5,HTTP_MAX_INFLIGHT=10)==([200]*4,[0,1,2,3])
+
+
+def test_ai_line_has_a_limit():
+    assert ai_queue(3,AI_MAX_WAITING=1)==([200,200,503],[0,1])
+
+
+def test_ai_wait_has_a_limit():
+    assert ai_queue(2,AI_MAX_WAITING=5,AI_WAIT_SECONDS=.05)==([200,503],[0])
+
+
+def test_leaving_the_line_does_not_lose_a_place():
+    assert ai_queue(3,cancel=[1],AI_MAX_WAITING=5)==([200,None,200],[0,2])
 
 
 def test_hsts_opt_in():

@@ -1,6 +1,6 @@
 import httpx
 import pytest
-from app.ai.client import AIClient, AIError, pack_vector, unpack_vector, MODEL_NAME, MODEL_VERSION
+from app.ai.client import AIClient, AIError, AIOffline, pack_vector, unpack_vector, MODEL_NAME, MODEL_VERSION
 
 VECTOR=[1.]+[0.]*383
 
@@ -46,3 +46,12 @@ def test_service_unavailable(monkeypatch):
     with pytest.raises(AIError) as exc:
         AIClient(httpx.MockTransport(handler)).health()
     assert exc.value.status==503
+
+
+@pytest.mark.parametrize('error,offline',[(httpx.ConnectError,True),(httpx.ConnectTimeout,True),(httpx.ReadTimeout,False),(httpx.ReadError,False)])
+def test_offline_is_told_apart_from_a_failed_request(monkeypatch,error,offline):
+    monkeypatch.setenv('MARKETPLACE_AI_TOKEN','x'*32)
+    def handler(request): raise error('x',request=request)
+    with pytest.raises(AIError) as exc:
+        AIClient(httpx.MockTransport(handler)).embed('farm')
+    assert isinstance(exc.value,AIOffline)==offline and exc.value.status==503

@@ -14,7 +14,7 @@ from app.repositories.job_embedding_repository import JobEmbeddingRepository
 from app.schemas import JobCreateRequest, JobModerationRequest, JobPublishRequest, JobStatusUpdateRequest, JobUpdateRequest
 from app.services import JobService
 from app.services.indexing_service import IndexingService, LEASE_SECONDS
-from app.ai.client import pack_vector
+from app.ai.client import AIOffline, pack_vector
 
 VECTOR=pack_vector([1.]+[0.]*383)
 
@@ -141,3 +141,41 @@ def test_close_while_embedding_in_progress(records):
     assert w.finish(claim,VECTOR)=='cancelled'
     assert w.process_one()
     with SessionLocal() as db: assert JobEmbeddingRepository(db).get(j.id) is None
+
+
+def test_job_published_while_ai_is_off_is_indexed_when_it_returns(records):
+    _,_,j=records(); now=[datetime.now(timezone.utc).replace(tzinfo=None,microsecond=0)]
+    class Switch:
+        on=False
+        def embed(self,text):
+            if not self.on: raise AIOffline()
+            return VECTOR
+    ai=Switch(); w=IndexingService(client=ai,job_ids=[j.id],clock=lambda:now[0])
+    for _ in range(20):
+        assert w.process_one() and task_state(j.id)==('pending',0)
+        assert not w.process_one()  # Waits instead of trying again at once.
+        now[0]+=timedelta(minutes=5)
+    ai.on=True
+    assert w.process_one() and task_state(j.id)==('completed',1)
+    with SessionLocal() as db: assert JobEmbeddingRepository(db).get(j.id).embedding==VECTOR
+
+
+def test_already_failed_job_is_recovered(records):
+    owner,_,j=records()
+    with SessionLocal() as db:
+        task=db.scalar(select(IndexingTask).where(IndexingTask.job_id==j.id))
+        task.status='failed'; task.attempts=3; db.commit()
+    w=worker(j); assert not w.process_one()
+    assert w.requeue_failed()==1
+    assert w.requeue_failed()==0  # Already queued.
+    assert w.process_one() and task_state(j.id)==('completed',1)
+    assert w.requeue_failed()==0
+
+
+def test_closed_failed_job_is_not_recovered(records):
+    owner,_,j=records()
+    with SessionLocal() as db:
+        JobService(db).change_job_status(owner,j.id,JobStatusUpdateRequest(status='closed'))
+        task=db.scalar(select(IndexingTask).where(IndexingTask.job_id==j.id).order_by(IndexingTask.id.desc()).limit(1))
+        task.status='failed'; task.attempts=3; db.commit()
+    assert worker(j).requeue_failed()==0

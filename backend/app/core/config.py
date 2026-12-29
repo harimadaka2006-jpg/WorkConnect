@@ -32,6 +32,9 @@ class Settings(BaseSettings):
     HTTP_BODY_TIMEOUT: float = Field(default=30, gt=0, le=120)
     HTTP_MAX_INFLIGHT: int = Field(default=32, ge=1, le=128)
     AI_MAX_INFLIGHT: int = Field(default=2, ge=1, le=8)
+    # Further AI requests wait in line this long before they are told to retry.
+    AI_MAX_WAITING: int = Field(default=16, ge=0, le=64)
+    AI_WAIT_SECONDS: float = Field(default=30, gt=0, le=60)
     HARDEN_HSTS: bool = False
     # Count limits per visitor behind a Cloudflare tunnel. Only safe while the
     # backend listens on 127.0.0.1, so that only this computer can reach it.

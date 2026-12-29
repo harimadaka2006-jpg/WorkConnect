@@ -72,6 +72,7 @@ class HTTPHardening:
         self.lock = threading.Lock()
         self.active = 0
         self.expensive = 0
+        self.waiting = deque()  # AI requests in line, oldest first.
 
     def policy(self, path, method):
         p = path.rstrip('/')
@@ -87,6 +88,37 @@ class HTTPHardening:
             return 'screen', c.RATE_CLASSIFY, True
         return (p, rates[p], p.startswith('/api/v1/ai/')) if method == 'POST' and p in rates else ('general', c.RATE_GENERAL, p.startswith('/api/v1/ai/'))
 
+    async def enter_ai(self):
+        """Take an AI place, waiting in line for one if needed. False means still busy."""
+        with self.lock:
+            if self.expensive < self.config.AI_MAX_INFLIGHT:
+                self.expensive += 1
+                return True
+            if len(self.waiting) >= self.config.AI_MAX_WAITING:
+                return False
+            turn = asyncio.get_running_loop().create_future()
+            self.waiting.append(turn)
+        try:
+            await asyncio.wait({turn}, timeout=self.config.AI_WAIT_SECONDS)
+        except asyncio.CancelledError:
+            if turn.done():
+                self.leave_ai()
+            else:
+                self.waiting.remove(turn)
+            raise
+        if turn.done():
+            return True
+        self.waiting.remove(turn)
+        return False
+
+    def leave_ai(self):
+        """Hand the place straight to the next in line, so nobody can jump the queue."""
+        with self.lock:
+            if self.waiting:
+                self.waiting.popleft().set_result(None)
+            else:
+                self.expensive -= 1
+
     async def __call__(self, scope, receive, send):
         if scope['type'] != 'http':
             return await self.app(scope, receive, send)
@@ -100,6 +132,7 @@ class HTTPHardening:
         status = 500
         started = False
         admitted = False
+        ai_admitted = False
 
         async def wrapped_send(message):
             nonlocal status, started
@@ -133,11 +166,12 @@ class HTTPHardening:
                 if retry:
                     return await reject(429, 'Too many requests', retry)
             with self.lock:
-                if self.active < c.HTTP_MAX_INFLIGHT and (not expensive or self.expensive < c.AI_MAX_INFLIGHT):
+                if self.active < c.HTTP_MAX_INFLIGHT:
                     self.active += 1
-                    self.expensive += int(expensive)
                     admitted = True
-            if not admitted:
+            if admitted and expensive:
+                ai_admitted = await self.enter_ai()
+            if not admitted or (expensive and not ai_admitted):
                 return await reject(503, 'Service busy; retry later', 2)
             max_body = 10 * 1024 * 1024 if path.rstrip('/') == '/api/v1/ai/voice-search' else c.HTTP_MAX_BODY_BYTES
             lengths = [v for k,v in scope.get('headers', []) if k.lower() == b'content-length']
@@ -184,6 +218,7 @@ class HTTPHardening:
             if admitted:
                 with self.lock:
                     self.active -= 1
-                    self.expensive -= int(expensive)
+            if ai_admitted:
+                self.leave_ai()
             route = getattr(scope.get('route'), 'path', 'unmatched')
             logger.info('request id=%s method=%s route=%s status=%d elapsed_ms=%.1f', rid, method, route, status, (time.monotonic()-start)*1000)
