@@ -172,3 +172,31 @@ def test_no_duplicates_and_top_k(search):
     assert len(hits) == 1
     hits = search('వరి కోత పని కావాలి')['hits']
     assert len(hits) == len({h['id'] for h in hits})
+
+
+@pytest.mark.parametrize('query,title,description', [
+    ('car driver', 'Driver needed', 'Drive our car daily'),
+    ('car driver', 'Taxi driver', 'City trips'),
+    ('car driver', 'Car drivers needed', ''),
+    ('car driver', 'Driver', 'Good salary, food provided'),
+    ('truck driver', 'Lorry driver', 'Goods transport'),
+    ('lorry driver', 'Truck driver', 'Goods transport'),
+    ('లారీ డ్రైవర్', 'Lorry driver', 'Goods transport'),
+    ('ट्रक ड्राइवर', 'లారీ డ్రైవర్ కావాలి', ''),
+    ('కారు డ్రైవర్', 'డ్రైవర్ కావాలి', ''),
+    ('bus driver', 'Driver', 'Drive our school bus'),
+    ('van driver', 'Tempo driver', 'Deliver parcels'),
+])
+def test_driver_searches_keep_matching_jobs(query, title, description):
+    assert compatible(query_variants(query)[0], dict(title=title, description=description))
+
+
+@pytest.mark.parametrize('query,title,description', [
+    ('car driver', 'Bus driver', ''), ('car driver', 'Lorry driver', ''), ('truck driver', 'Taxi driver', ''),
+    ('car driver', 'Driver', 'Drive a goods truck'), ('car driver', 'Tractor driver', ''),
+    ('car driver', 'ఆటో డ్రైవర్', ''), ('car driver', 'Auto driver', ''),
+    ('car driver', 'Cook', 'Family with a driver'), ('car driver', 'Shop helper', 'Driving licence useful'),
+    ('pilot', 'Driver needed', ''), ('train driver', 'Driver needed', ''),
+])
+def test_driver_searches_still_reject_other_work(query, title, description):
+    assert not compatible(query_variants(query)[0], dict(title=title, description=description))

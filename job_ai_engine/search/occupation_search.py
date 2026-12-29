@@ -70,6 +70,12 @@ def ranked_candidates(searcher, queries, **filters):
     return sorted(best.values(), key=lambda j: (-j['reranker_score'], j['id']))
 
 
+def _vehicle(names):
+    """Ways of saying "drives this vehicle": "car driver", "drive our car", "driver for a car"."""
+    words = r'(?:(?:a|an|the|our|my|your|his|her|their|personal|private|family|company|school|college|staff|city|local|passenger|goods|delivery|heavy|light|small|big)\s+){0,3}'
+    return rf'\b(?:(?:{names})\s+(?:drivers?|driving)|(?:drive|drives|driving)\s+{words}(?:{names})|drivers?\s+(?:for|of)\s+{words}(?:{names}))\b'
+
+
 # Small extensible occupation vocabulary. These are role constraints, not a list
 # of prohibited searches. Future job postings matching any role can be retrieved.
 # Only unambiguous, explicitly recognized role requests activate the constraint.
@@ -79,10 +85,10 @@ ROLE_PATTERNS = {
     'train_driver': r'\b(?:train\s+driver|locomotive\s+(?:driver|operator|engineer)|loco\s+pilot|(?:drive|driving)\s+(?:a\s+)?train)\b',
     'tractor_mechanic': r'\b(?:tractor\s+(?:mechanic|repair(?:er|s)?)|repair(?:ing)?\s+(?:a\s+)?tractors?)\b',
     'tractor_operator': r'\b(?:tractor\s+(?:operator|driver)|(?:operate|operating|drive|driving)\s+(?:a\s+)?(?:farm\s+)?tractor)\b',
-    'car_driver': r'\b(?:car\s+(?:driver|driving)|(?:drive|driving)\s+(?:a\s+)?(?:personal\s+)?(?:car|personal vehicle)|driver\s+for\s+(?:a\s+)?personal vehicle)\b',
-    'bus_driver': r'\b(?:bus\s+(?:driver|driving)|(?:drive|driving)\s+(?:a\s+)?(?:local\s+)?(?:passenger\s+)?bus)\b|बस चालक',
-    'truck_driver': r'\b(?:truck\s+(?:driver|driving)|(?:drive|driving)\s+(?:a\s+)?(?:goods\s+)?truck)\b',
-    'van_driver': r'\b(?:van\s+(?:driver|driving)|(?:drive|driving)\s+(?:a\s+)?(?:delivery\s+)?van)\b',
+    'car_driver': _vehicle(r'cars?|taxi|cab|personal vehicle|private vehicle'),
+    'bus_driver': _vehicle(r'bus|minibus') + r'|बस चालक',
+    'truck_driver': _vehicle(r'truck|lorry|goods vehicle|goods carrier|tempo|mini ?truck'),
+    'van_driver': _vehicle(r'van|tempo|mini ?truck'),
 }
 COMPILED = {role: re.compile(pattern) for role, pattern in ROLE_PATTERNS.items()}
 
@@ -111,9 +117,21 @@ def job_roles(job):
     return roles(job.get('title', '')) or roles(job.get('description', ''))
 
 
+ROAD_DRIVERS = {'car_driver', 'bus_driver', 'truck_driver', 'van_driver'}
+_DRIVER_TITLE = re.compile(r'\b(?:drivers?|chauffeur|driving\s+(?:job|work))\b')
+_OTHER_VEHICLE = re.compile(r'\b(?:auto|autorickshaw|rickshaw|tractor|train|loco|crane|jcb|excavator|forklift|harvester|bike|boat)\b|ఆటో|ऑटो|रिक्शा')
+
+
+def unspecified_driver(job):
+    """A driver job that names no vehicle ("Driver needed") may suit any road driver."""
+    title = to_english(' '.join(unicodedata.normalize('NFKC', job.get('title', '')).casefold().split()))
+    return bool(_DRIVER_TITLE.search(title)) and not _OTHER_VEHICLE.search(title) and not job_roles(job)
+
+
 def compatible(query, job):
     requested = query_roles(query)
-    return not requested or bool(requested & job_roles(job))
+    return (not requested or bool(requested & job_roles(job))
+            or bool(requested & ROAD_DRIVERS) and unspecified_driver(job))
 
 
 # A result must also reach this share of the best result's reranker score. Chosen
