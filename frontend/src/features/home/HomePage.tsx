@@ -12,6 +12,7 @@ import { Button } from '../../components/ui/Button'
 import type { RankedJob } from '../../types/contracts'
 import { apiErrorMessage } from '../../lib/apiErrorMessage'
 import { CompletenessCard } from '../account/CompletenessCard'
+import { NewYearBanner } from '../celebration/NewYearBanner'
 import { TrainingConsentCard } from '../privacy/TrainingConsent'
 
 function QuickSearch() {
@@ -164,6 +165,7 @@ export function HomePage() {
   const notice = (location.state as { notice?: string } | null)?.notice
   return (
     <div className="space-y-8">
+      <NewYearBanner />
       <section className="space-y-4 rounded-3xl bg-brand px-5 py-7 text-on-brand sm:px-8">
         <h1 className="text-2xl font-extrabold sm:text-3xl">
           {status === 'authenticated' && user ? t('home.greeting', { name: user.full_name }) : t('home.greetingAnonymous')}
