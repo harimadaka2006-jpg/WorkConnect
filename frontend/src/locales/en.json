@@ -120,6 +120,17 @@
     "wrongCode": "The code is wrong or has expired. Check it, or ask for a new one.",
     "wrongPassword": "That password is not correct."
   },
+  "newYear": {
+    "eveTitle": "2027 is almost here!",
+    "eveText": "Thank you for being with WorkConnect. Let's welcome the new year together.",
+    "dayTitle": "Happy New Year 2027!",
+    "dayText": "Wishing you good work, good health and happiness this year.",
+    "countdown": "Time left until the new year",
+    "hours": "hours",
+    "minutes": "minutes",
+    "seconds": "seconds",
+    "celebrate": "Celebrate"
+  },
   "home": {
     "greeting": "Hello, {{name}}",
     "greetingAnonymous": "Find work near you",
