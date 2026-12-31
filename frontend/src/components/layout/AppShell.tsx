@@ -84,14 +84,16 @@ function TopBar() {
   const { status, user } = useSession()
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-surface-raised/95 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4">
-        <Link to="/" className="flex items-center gap-2 text-lg font-extrabold text-brand">
-          <BriefcaseBusiness aria-hidden className="size-6" />
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-2 px-3 sm:gap-3 sm:px-4">
+        <Link to="/" className="flex items-center gap-1.5 text-base font-extrabold text-brand sm:gap-2 sm:text-lg">
+          <BriefcaseBusiness aria-hidden className="size-5 max-[399px]:hidden sm:size-6" />
           <span>{t('app.name')}</span>
         </Link>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
           <LanguageSelect compact />
-          <ThemeToggle />
+          <span className="max-[349px]:hidden">
+            <ThemeToggle />
+          </span>
           {status === 'authenticated' ? (
             <>
               <NotificationBell />
@@ -102,9 +104,9 @@ function TopBar() {
           ) : (
             <Link
               to="/login"
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-brand px-3 text-sm font-semibold text-on-brand hover:bg-brand-strong"
+              className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-lg bg-brand px-2.5 text-sm sm:px-3 font-semibold text-on-brand hover:bg-brand-strong"
             >
-              <LogIn aria-hidden className="size-4" />
+              <LogIn aria-hidden className="hidden size-4 sm:block" />
               {t('auth.signIn')}
             </Link>
           )}
